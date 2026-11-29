@@ -1,7 +1,7 @@
 name = "MatrixProjectionModels"
 uuid = "521f12cc-5854-454d-93a2-8be28ae7cee2"
-authors = ["Simon Frost"]
 version = "0.2.1"
+authors = ["Simon Frost"]
 
 [deps]
 CommonSolve = "38540f10-b2f7-11e9-35d8-d573e4eb0ff2"
@@ -24,9 +24,9 @@ Downloads = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
 RData = "df47a6cb-8c03-5eed-afd8-b6050d6c41da"
 
 [sources]
-PhysiologicallyBasedDemographicModels = {path = "../PhysiologicallyBasedDemographicModels.jl"}
-ResilienceCore = {url = "https://github.com/ecorecipes/ResilienceCore.jl"}
-StructuredPopulationCore = {path = "../ProjectionModels.jl"}
+PhysiologicallyBasedDemographicModels = {url = "https://github.com/ecorecipes/PhysiologicallyBasedDemographicModels.jl"}
+ResilienceCore = {rev = "main", url = "https://github.com/ecorecipes/ResilienceCore.jl"}
+StructuredPopulationCore = {rev = "main", url = "https://github.com/ecorecipes/ProjectionModels.jl"}
 
 [extensions]
 MatrixProjectionModelsCompadreExt = ["CSV", "DataFrames", "Downloads", "RData"]
@@ -41,7 +41,7 @@ RecipesBase = "1"
 ResilienceCore = "0.1.2"
 SciMLBase = "3.58"
 StructuredPopulationCore = "0.1.4"
-julia = "1.11"
+julia = "1.13"
 
 [extras]
 PhysiologicallyBasedDemographicModels = "1f27deb3-efb8-4edc-a44b-7ee0f15251d5"
