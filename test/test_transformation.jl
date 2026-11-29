@@ -30,9 +30,44 @@
         mpm_c = mpm_collapse(U, F, collapse)
         @test n_stages(mpm_c) == 2
 
-        # Lambda should be approximately preserved
+        # Lambda must be preserved to machine precision (< 1e-10)
         A = U .+ F
-        @test lambda(mpm_c) ≈ lambda(A) atol=0.5
+        @test lambda(mpm_c) ≈ lambda(A) atol=1e-10
+        @test mpm_c.A ≈ mpm_c.U .+ mpm_c.F .+ mpm_c.C atol=1e-12
+        # Survival column sums must remain sub-stochastic (<= 1)
+        @test all(sum(mpm_c.U; dims=1) .<= 1.0 + 1e-12)
+
+        # Alternative grouping [[1], [2, 3]]
+        mpm_c2 = mpm_collapse(U, F, [[1], [2, 3]])
+        @test n_stages(mpm_c2) == 2
+        @test lambda(mpm_c2) ≈ lambda(A) atol=1e-10
+
+        # Collapse to 1x1 preserves lambda exactly
+        mpm_c1 = mpm_collapse(U, F, [[1, 2, 3]])
+        @test n_stages(mpm_c1) == 1
+        @test mpm_c1.A[1, 1] ≈ lambda(A) atol=1e-10
+
+        # 4-stage MPM with non-zero U, F, and clonal C
+        U4 = [0.1 0.0 0.0 0.0;
+              0.4 0.3 0.0 0.0;
+              0.0 0.4 0.5 0.1;
+              0.0 0.0 0.3 0.6]
+        F4 = [0.0 0.0 1.2 2.5;
+              0.0 0.0 0.0 0.0;
+              0.0 0.0 0.0 0.0;
+              0.0 0.0 0.0 0.0]
+        C4 = [0.0 0.0 0.0 0.0;
+              0.0 0.0 0.2 0.3;
+              0.0 0.0 0.0 0.1;
+              0.0 0.0 0.0 0.0]
+        A4 = U4 .+ F4 .+ C4
+        mpm4 = MatrixProjectionModel(U4, F4, C4)
+        mpm4_c = mpm_collapse(mpm4, [[1, 2], [3, 4]])
+        @test n_stages(mpm4_c) == 2
+        @test lambda(mpm4_c) ≈ lambda(A4) atol=1e-10
+        @test mpm4_c.A ≈ mpm4_c.U .+ mpm4_c.F .+ mpm4_c.C atol=1e-12
+        @test any(mpm4_c.C .> 0)
+        @test all(sum(mpm4_c.U; dims=1) .<= 1.0 + 1e-12)
     end
 
     @testset "mpm_standardize" begin

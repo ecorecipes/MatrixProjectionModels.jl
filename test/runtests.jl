@@ -26,4 +26,6 @@ using Statistics
     include("test_demographic.jl")
     include("test_pbdm_migrations.jl")
     include("test_resilience.jl")
+    include("test_ecological_interfaces.jl")
+    include("test_compadre_ext.jl")
 end

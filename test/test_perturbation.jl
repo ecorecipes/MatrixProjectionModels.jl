@@ -39,4 +39,56 @@
         @test size(result.F) == (3, 3)
         @test size(result.C) == (3, 3)
     end
+
+    @testset "perturb_stochastic" begin
+        # Scale A so that deterministic λ = 1.0 (log λ = 0.0 — previously blew up!)
+        λ_A = lambda(A)
+        A_unit = A ./ λ_A
+        @test lambda(A_unit) ≈ 1.0 atol=1e-12
+
+        # Deterministic limit at λ_s = 1.0: elasticity must match analytical elasticity(A_unit)
+        E_unit = perturb_stochastic([A_unit, A_unit]; type=:elasticity, n_sim=2000,
+                                    rng=MersenneTwister(42))
+        E_exact = elasticity(A_unit)
+        @test all(isfinite.(E_unit))
+        @test E_unit ≈ E_exact atol=1e-4
+        @test sum(E_unit) ≈ 1.0 atol=1e-4
+
+        # Deterministic limit sensitivity at λ_s = 1.0: ∂log(λ)/∂a = (1/λ) ∂λ/∂a = S_exact
+        S_unit = perturb_stochastic([A_unit, A_unit]; type=:sensitivity, n_sim=2000,
+                                    rng=MersenneTwister(42))
+        S_exact = sensitivity(A_unit) ./ lambda(A_unit)
+        @test all(isfinite.(S_unit))
+        @test S_unit ≈ S_exact atol=1e-4
+
+        # Genuine stochastic environment with λ_s = 1.0 (log λ_s = 0):
+        # For A_good = 1.25 A_unit and A_bad = 0.80 A_unit with equal probability,
+        # E^μ = E^S - E^σ has analytical sum c̄ * E[1/c] = 1.025^2 = 1.050625 (Tuljapurkar 2003).
+        A_good = 1.25 .* A_unit
+        A_bad  = 0.80 .* A_unit
+        E_stoch = perturb_stochastic([A_good, A_bad]; type=:elasticity, n_sim=10000,
+                                     rng=MersenneTwister(123))
+        @test all(isfinite.(E_stoch))
+        @test all(E_stoch .>= -1e-6)
+        @test sum(E_stoch) ≈ 1.025^2 atol=0.015
+        @test E_stoch ≈ (1.025^2) .* E_exact atol=0.01
+
+        # Reproducibility with same RNG seed
+        E_stoch2 = perturb_stochastic([A_good, A_bad]; type=:elasticity, n_sim=10000,
+                                      rng=MersenneTwister(123))
+        @test E_stoch == E_stoch2
+
+        # Burn-in actually discards transient steps: construct primitive matrix whose
+        # dominant eigenvector is concentrated in stage 1, so uniform start [0.5, 0.5]
+        # produces a huge transient spike on step 1.
+        A_trans = [0.9 10.0; 0.01 0.1]
+        true_log_λ = log(lambda(A_trans))
+        env_seq = ones(Int, 100)
+        log_λ_noburn = MatrixProjectionModels._stochastic_log_lambda([A_trans], env_seq; burn=0)
+        log_λ_burned = MatrixProjectionModels._stochastic_log_lambda([A_trans], env_seq; burn=20)
+        @test abs(log_λ_burned - true_log_λ) < 1e-5
+        @test abs(log_λ_noburn - true_log_λ) > 1e-2
+
+        @test_throws ArgumentError perturb_stochastic([A_unit]; type=:invalid)
+    end
 end

@@ -17,13 +17,15 @@ over its lifetime.
   is a lower bound that omits reproduction by the last `lx_crit` of a cohort. For a life
   cycle with a long-lived reproductive stage the shortfall can be a few percent with the
   default `lx_crit`; lower `lx_crit` to converge on the `:fundamental` value.
-- `:fundamental`: R0 from the fundamental matrix, R0 = (R * N)[start, start]. Exact, with
-  no truncation; `xmax` and `lx_crit` are ignored.
+- `:fundamental`: R0 from the fundamental matrix, R0 = ρ(R * N), the dominant
+  eigenvalue (spectral radius) of the next-generation matrix `matR * (I - matU)^{-1}`
+  (Caswell 2001 / `Rage::net_repro_rate`). Exact for both single-stage and multi-stage
+  recruitment, with no truncation; `xmax` and `lx_crit` are ignored.
 
 # Arguments
 - `matU`: Survival/growth transition matrix
 - `matR`: Reproductive matrix (F, or F+C)
-- `start`: Starting stage
+- `start`: Starting stage (used by `:generation`)
 - `method`: Computation method
 - `xmax`: Maximum age of the life table (`:generation` only)
 - `lx_crit`: Survivorship below which the life table stops (`:generation` only)
@@ -44,7 +46,8 @@ function net_repro_rate(matU::AbstractMatrix, matR::AbstractMatrix;
         N = _fundamental_matrix(matU)
         N === nothing && return Inf
         R0_mat = matR * N
-        return R0_mat[start, start]
+        all(isfinite, R0_mat) || return NaN
+        return maximum(abs, eigvals(R0_mat))
     else
         throw(ArgumentError("method must be :generation or :fundamental"))
     end

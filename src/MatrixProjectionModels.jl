@@ -13,6 +13,9 @@ using Statistics
 import ResilienceCore
 using ResilienceCore: linearise
 
+# EcologicalInterfaces adapter verbs: extended in ecological_interfaces.jl.
+import EcologicalInterfaces
+
 # Functions shared across the stack are extended here rather than redefined, so that their
 # names stay usable when several packages are loaded together: two verbs belong to
 # StructuredPopulationCore, `remake` to SciMLBase.
@@ -226,6 +229,9 @@ export to_discrete_problem
 # --- Layer 16b: resilience operators (ResilienceCore) ---
 include("resilience.jl")
 export linearise
+
+# --- Layer 16c: EcologicalInterfaces adapter ---
+include("ecological_interfaces.jl")
 
 # --- Layer 17: Plotting ---
 include("plotting.jl")

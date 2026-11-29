@@ -50,6 +50,22 @@
         @test R0_fund >= 0
         # Both methods should give similar results
         @test R0 ≈ R0_fund atol=0.5
+
+        # Multi-stage recruitment (offspring enter both stage 1 via sexual reproduction
+        # and stage 2 via clonal/direct recruitment): R0 = ρ(R * N), NOT (R * N)[1, 1]
+        U_ms = [0.1 0.0 0.0;
+                0.5 0.2 0.0;
+                0.0 0.4 0.3]
+        R_ms = [0.0 0.4 2.0;
+                0.0 0.3 0.8;
+                0.0 0.0 0.0]
+        N_ms = inv(I - U_ms)
+        RN = R_ms * N_ms
+        R0_ms = net_repro_rate(U_ms, R_ms; method=:fundamental)
+        @test R0_ms ≈ maximum(abs, eigvals(RN)) atol=1e-12
+        @test R0_ms > RN[1, 1] + 0.1  # Strictly larger than single-entry (R*N)[1,1]
+        # Fundamental theorem of demography: λ(U + R / R0) == 1.0
+        @test lambda(U_ms .+ R_ms ./ R0_ms) ≈ 1.0 atol=1e-10
     end
 
     @testset "gen_time" begin
