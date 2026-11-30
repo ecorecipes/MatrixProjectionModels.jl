@@ -2,8 +2,16 @@ using Documenter
 using MatrixProjectionModels
 using StructuredPopulationCore
 
+ENV["GKSwstype"] = "100"
+
 makedocs(;
     modules = [MatrixProjectionModels, StructuredPopulationCore],
+    remotes = Dict(
+        pkgdir(StructuredPopulationCore) => (
+            Documenter.Remotes.GitHub("ecorecipes", "ProjectionModels.jl"),
+            "main",
+        ),
+    ),
     warnonly = true,
     authors = "Simon Frost",
     sitename = "MatrixProjectionModels.jl",
