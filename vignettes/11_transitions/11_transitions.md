@@ -349,7 +349,3 @@ build MPMs:
     all analysis functions work as-is
 5.  **Robust**: validates stage names, sums duplicate entries, promotes
     numeric types
-
-The next vignette in the CategoricalPopulationDynamics.jl package extends
-this idea to **valued projection nets**, which combine categorical
-structure with sparse numeric data.

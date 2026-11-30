@@ -45,5 +45,4 @@ Pkg.add(url="https://github.com/ecorecipes/MatrixProjectionModels.jl")
 
 - [StructuredPopulationCore.jl](https://github.com/ecorecipes/StructuredPopulationCore.jl) -- shared abstractions for projection models
 - [IntegralProjectionModels.jl](https://github.com/ecorecipes/IntegralProjectionModels.jl) -- continuous-state integral projection models
-- [CategoricalPopulationDynamics.jl](https://github.com/ecorecipes/CategoricalPopulationDynamics.jl) -- categorical/functorial framework
 - [COMPADRE](https://compadre-db.org/) -- Plant Matrix Database
