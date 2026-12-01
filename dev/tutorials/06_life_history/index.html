@@ -35,17 +35,17 @@ U_list = [U_annual, U_herb, U_tree]
 F_list = [F_annual, F_herb, F_tree]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Matrix{Float64}}:
  [0.0 8.0; 0.0 0.0]
  [0.0 0.0 0.0 25.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0]
- [0.0 0.0 2.0 40.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0]</code></pre><h2 id="Life-Expectancy"><a class="docs-heading-anchor" href="#Life-Expectancy">Life Expectancy</a><a id="Life-Expectancy-1"></a><a class="docs-heading-anchor-permalink" href="#Life-Expectancy" title="Permalink"></a></h2><p>Mean life expectancy from a given starting stage, derived from the fundamental matrix <span>$\mathbf{N} = (\mathbf{I} - \mathbf{U})^{-1}$</span>:</p><p class="math-container">\[E[T] = \mathbf{e}_{\text{start}}^\top \mathbf{N} \mathbf{1}\]</p><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
+ [0.0 0.0 2.0 40.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0]</code></pre><h2 id="Life-Expectancy"><a class="docs-heading-anchor" href="#Life-Expectancy">Life Expectancy</a><a id="Life-Expectancy-1"></a><a class="docs-heading-anchor-permalink" href="#Life-Expectancy" title="Permalink"></a></h2><p>Mean life expectancy from a given starting stage, derived from the fundamental matrix <span>$\mathbf{N} = (\mathbf{I} - \mathbf{U})^{-1}$</span>:</p><p class="math-container">\[E[T] = \mathbf{1}^\top \mathbf{N} \mathbf{e}_{\text{start}}\]</p><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
     le = life_expect_mean(U; start=1)
     println(&quot;$name — mean life expectancy: &quot;, round(le, digits=2), &quot; time steps&quot;)
-end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — mean life expectancy: 1.0 time steps
-Perennial herb — mean life expectancy: 1.11 time steps
-Tree — mean life expectancy: 1.67 time steps</code></pre><h3 id="Variance-in-Life-Expectancy"><a class="docs-heading-anchor" href="#Variance-in-Life-Expectancy">Variance in Life Expectancy</a><a id="Variance-in-Life-Expectancy-1"></a><a class="docs-heading-anchor-permalink" href="#Variance-in-Life-Expectancy" title="Permalink"></a></h3><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — mean life expectancy: 1.4 time steps
+Perennial herb — mean life expectancy: 1.3 time steps
+Tree — mean life expectancy: 3.38 time steps</code></pre><h3 id="Variance-in-Life-Expectancy"><a class="docs-heading-anchor" href="#Variance-in-Life-Expectancy">Variance in Life Expectancy</a><a id="Variance-in-Life-Expectancy-1"></a><a class="docs-heading-anchor-permalink" href="#Variance-in-Life-Expectancy" title="Permalink"></a></h3><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
     v = life_expect_var(U; start=1)
     println(&quot;$name — variance in life expectancy: &quot;, round(v, digits=2))
-end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — variance in life expectancy: 0.0
-Perennial herb — variance in life expectancy: 0.12
-Tree — variance in life expectancy: 1.11</code></pre><h2 id="Longevity"><a class="docs-heading-anchor" href="#Longevity">Longevity</a><a id="Longevity-1"></a><a class="docs-heading-anchor-permalink" href="#Longevity" title="Permalink"></a></h2><p>The age at which survivorship drops below a threshold (default 1%):</p><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — variance in life expectancy: 0.24
+Perennial herb — variance in life expectancy: 1.45
+Tree — variance in life expectancy: 98.69</code></pre><h2 id="Longevity"><a class="docs-heading-anchor" href="#Longevity">Longevity</a><a id="Longevity-1"></a><a class="docs-heading-anchor-permalink" href="#Longevity" title="Permalink"></a></h2><p>The age at which survivorship drops below a threshold (default 1%):</p><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
     l = longevity(U; start=1, lx_crit=0.01)
     println(&quot;$name — longevity (l(x) &lt; 0.01): age &quot;, l)
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — longevity (l(x) &lt; 0.01): age 2
@@ -54,15 +54,15 @@ Tree — longevity (l(x) &lt; 0.01): age 38</code></pre><h2 id="Net-Reproductive
     R0 = net_repro_rate(U, F; start=1)
     println(&quot;$name — R₀ = &quot;, round(R0, digits=4))
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — R₀ = 3.2
-Perennial herb — R₀ = 0.3725
-Tree — R₀ = 9.2795</code></pre><h2 id="Generation-Time"><a class="docs-heading-anchor" href="#Generation-Time">Generation Time</a><a id="Generation-Time-1"></a><a class="docs-heading-anchor-permalink" href="#Generation-Time" title="Permalink"></a></h2><p>The mean age of parents of offspring produced at the stable stage distribution. Three methods are available:</p><ol><li><strong><code>:R0</code></strong> — <span>$T = \log(R_0) / \log(\lambda)$</span> (most common)</li><li><strong><code>:cohort</code></strong> — Mean age of reproduction in a cohort</li><li><strong><code>:age_diff</code></strong> — Mean age of parents minus mean age of offspring</li></ol><pre><code class="language-julia hljs">for (name, U, F) in zip(species_names, U_list, F_list)
+Perennial herb — R₀ = 1.0288
+Tree — R₀ = 25.8333</code></pre><h2 id="Generation-Time"><a class="docs-heading-anchor" href="#Generation-Time">Generation Time</a><a id="Generation-Time-1"></a><a class="docs-heading-anchor-permalink" href="#Generation-Time" title="Permalink"></a></h2><p>The mean age of parents of offspring produced at the stable stage distribution. Three methods are available:</p><ol><li><strong><code>:R0</code></strong> — <span>$T = \log(R_0) / \log(\lambda)$</span> (most common)</li><li><strong><code>:cohort</code></strong> — Mean age of reproduction in a cohort</li><li><strong><code>:age_diff</code></strong> — Mean age of parents minus mean age of offspring</li></ol><pre><code class="language-julia hljs">for (name, U, F) in zip(species_names, U_list, F_list)
     T_r0 = gen_time(U, F; start=1, method=:R0)
     T_coh = gen_time(U, F; start=1, method=:cohort)
     println(&quot;$name — generation time: R₀ method = &quot;, round(T_r0, digits=2),
         &quot;, cohort method = &quot;, round(T_coh, digits=2))
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — generation time: R₀ method = 2.0, cohort method = 1.0
-Perennial herb — generation time: R₀ method = -346.56, cohort method = 4.8
-Tree — generation time: R₀ method = 19.74, cohort method = 23.52</code></pre><h2 id="Maturity"><a class="docs-heading-anchor" href="#Maturity">Maturity</a><a id="Maturity-1"></a><a class="docs-heading-anchor-permalink" href="#Maturity" title="Permalink"></a></h2><h3 id="Probability-of-Reaching-Maturity"><a class="docs-heading-anchor" href="#Probability-of-Reaching-Maturity">Probability of Reaching Maturity</a><a id="Probability-of-Reaching-Maturity-1"></a><a class="docs-heading-anchor-permalink" href="#Probability-of-Reaching-Maturity" title="Permalink"></a></h3><p>The probability that a newborn will survive to first reach a reproductive stage:</p><pre><code class="language-julia hljs">for (name, U, F) in zip(species_names, U_list, F_list)
+Perennial herb — generation time: R₀ method = 9.97, cohort method = 9.0
+Tree — generation time: R₀ method = 28.81, cohort method = 65.55</code></pre><h2 id="Maturity"><a class="docs-heading-anchor" href="#Maturity">Maturity</a><a id="Maturity-1"></a><a class="docs-heading-anchor-permalink" href="#Maturity" title="Permalink"></a></h2><h3 id="Probability-of-Reaching-Maturity"><a class="docs-heading-anchor" href="#Probability-of-Reaching-Maturity">Probability of Reaching Maturity</a><a id="Probability-of-Reaching-Maturity-1"></a><a class="docs-heading-anchor-permalink" href="#Probability-of-Reaching-Maturity" title="Permalink"></a></h3><p>The probability that a newborn will survive to first reach a reproductive stage:</p><pre><code class="language-julia hljs">for (name, U, F) in zip(species_names, U_list, F_list)
     p = mature_prob(U, F; start=1)
     println(&quot;$name — P(maturity) = &quot;, round(p, digits=4))
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — P(maturity) = 0.4
@@ -71,8 +71,8 @@ Tree — P(maturity) = 0.0333</code></pre><h3 id="Mean-Age-at-First-Reproduction
     a = mature_age(U, F; start=1)
     println(&quot;$name — mean age at maturity = &quot;, round(a, digits=2))
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Annual — mean age at maturity = 1.0
-Perennial herb — mean age at maturity = 1.11
-Tree — mean age at maturity = 1.67</code></pre><h2 id="Entropy-and-Senescence"><a class="docs-heading-anchor" href="#Entropy-and-Senescence">Entropy and Senescence</a><a id="Entropy-and-Senescence-1"></a><a class="docs-heading-anchor-permalink" href="#Entropy-and-Senescence" title="Permalink"></a></h2><h3 id="Keyfitz&#39;s-Entropy"><a class="docs-heading-anchor" href="#Keyfitz&#39;s-Entropy">Keyfitz&#39;s Entropy</a><a id="Keyfitz&#39;s-Entropy-1"></a><a class="docs-heading-anchor-permalink" href="#Keyfitz&#39;s-Entropy" title="Permalink"></a></h3><p>Keyfitz&#39;s entropy <span>$H$</span> measures the shape of the survivorship curve. <span>$H &lt; 1$</span> indicates Type I (convex) curves, <span>$H = 1$</span> indicates Type II (exponential), and <span>$H &gt; 1$</span> indicates Type III (concave) curves:</p><p class="math-container">\[H = -\frac{\sum l(x) \log l(x)}{\sum l(x)}\]</p><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
+Perennial herb — mean age at maturity = 1.25
+Tree — mean age at maturity = 2.33</code></pre><h2 id="Entropy-and-Senescence"><a class="docs-heading-anchor" href="#Entropy-and-Senescence">Entropy and Senescence</a><a id="Entropy-and-Senescence-1"></a><a class="docs-heading-anchor-permalink" href="#Entropy-and-Senescence" title="Permalink"></a></h2><h3 id="Keyfitz&#39;s-Entropy"><a class="docs-heading-anchor" href="#Keyfitz&#39;s-Entropy">Keyfitz&#39;s Entropy</a><a id="Keyfitz&#39;s-Entropy-1"></a><a class="docs-heading-anchor-permalink" href="#Keyfitz&#39;s-Entropy" title="Permalink"></a></h3><p>Keyfitz&#39;s entropy <span>$H$</span> measures the shape of the survivorship curve. <span>$H &lt; 1$</span> indicates Type I (convex) curves, <span>$H = 1$</span> indicates Type II (exponential), and <span>$H &gt; 1$</span> indicates Type III (concave) curves:</p><p class="math-container">\[H = -\frac{\sum l(x) \log l(x)}{\sum l(x)}\]</p><pre><code class="language-julia hljs">for (name, U) in zip(species_names, U_list)
     H = entropy_k_stage(U)
     curve_type = H &lt; 1 ? &quot;Type I (convex)&quot; :
                  H ≈ 1 ? &quot;Type II (exponential)&quot; : &quot;Type III (concave)&quot;
@@ -122,24 +122,24 @@ end</code></pre><pre class="documenter-example-output"><code class="nohighlight 
   Tree: 1.119
 
 Life expect.:
-  Annual: 1.0
-  Perennial herb: 1.111
-  Tree: 1.667
+  Annual: 1.4
+  Perennial herb: 1.296
+  Tree: 3.375
 
 Gen. time:
   Annual: 2.0
-  Perennial herb: -346.564
-  Tree: 19.741
+  Perennial herb: 9.966
+  Tree: 28.814
 
 R₀:
   Annual: 3.2
-  Perennial herb: 0.372
-  Tree: 9.28
+  Perennial herb: 1.029
+  Tree: 25.833
 
 Age maturity:
   Annual: 1.0
-  Perennial herb: 1.111
-  Tree: 1.667
+  Perennial herb: 1.25
+  Tree: 2.333
 
 Longevity:
   Annual: 2.0
@@ -150,4 +150,4 @@ Longevity:
     title=&quot;Fast-slow continuum&quot;,
     series_annotations=species_names,
     markersize=8, legend=false,
-    color=[:red, :blue, :green])</code></pre><img src="eb93700f.svg" alt="Example block output"/><h2 id="Summary"><a class="docs-heading-anchor" href="#Summary">Summary</a><a id="Summary-1"></a><a class="docs-heading-anchor-permalink" href="#Summary" title="Permalink"></a></h2><p>In this vignette we:</p><ol><li>Computed life expectancy (mean and variance) from the fundamental matrix</li><li>Estimated longevity, net reproductive rate <span>$R_0$</span>, and generation time</li><li>Measured probability and age of maturity</li><li>Quantified senescence with Keyfitz&#39;s and Demetrius&#39; entropy</li><li>Characterized survivorship and reproduction shape</li><li>Compared life history traits across the fast-slow continuum</li></ol><p>The next vignette covers perturbation analysis (sensitivity and elasticity).</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../05_life_tables/">« Life Tables and Age-from-Stage Analysis</a><a class="docs-footer-nextpage" href="../07_perturbation/">Perturbation Analysis »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 1 December 2026 03:39">Tuesday 1 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+    color=[:red, :blue, :green])</code></pre><img src="b8f134fb.svg" alt="Example block output"/><h2 id="Summary"><a class="docs-heading-anchor" href="#Summary">Summary</a><a id="Summary-1"></a><a class="docs-heading-anchor-permalink" href="#Summary" title="Permalink"></a></h2><p>In this vignette we:</p><ol><li>Computed life expectancy (mean and variance) from the fundamental matrix</li><li>Estimated longevity, net reproductive rate <span>$R_0$</span>, and generation time</li><li>Measured probability and age of maturity</li><li>Quantified senescence with Keyfitz&#39;s and Demetrius&#39; entropy</li><li>Characterized survivorship and reproduction shape</li><li>Compared life history traits across the fast-slow continuum</li></ol><p>The next vignette covers perturbation analysis (sensitivity and elasticity).</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../05_life_tables/">« Life Tables and Age-from-Stage Analysis</a><a class="docs-footer-nextpage" href="../07_perturbation/">Perturbation Analysis »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 1 December 2026 20:00">Tuesday 1 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
