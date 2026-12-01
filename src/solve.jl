@@ -126,7 +126,7 @@ end
 function _solve(::AbstractMPMStructure, ::DensityIndependent, ::StochasticKernelResampled,
                 prob::MPMProblem, ::DirectIteration;
                 rng::AbstractRNG=Random.default_rng(), kernel_seq=nothing,
-                initial_state::Union{Int,Nothing}=nothing, kwargs...)
+                initial_state::Union{Int,Symbol,Nothing}=nothing, kwargs...)
     t0, tf = prob.tspan
     n_steps = tf - t0
 
@@ -242,7 +242,7 @@ function _solve(::AbstractMPMStructure, ::DensityIndependent,
                 ::StochasticParameterResampled,
                 prob::MPMProblem, ::DirectIteration;
                 rng::AbstractRNG=Random.default_rng(),
-                initial_state::Union{Int,Nothing}=nothing, kwargs...)
+                initial_state::Union{Int,Symbol,Nothing}=nothing, kwargs...)
     t0, tf = prob.tspan
     n_steps = tf - t0
 
@@ -293,7 +293,7 @@ end
 function StructuredPopulationCore.project(mpms::AbstractVector{<:MatrixProjectionModel},
                                           env::MarkovEnvironment, n0::AbstractVector,
                                           tspan::Int; n_reps::Int=1,
-                                          initial_state::Union{Int,Nothing}=nothing,
+                                          initial_state::Union{Int,Symbol,Nothing}=nothing,
                                           rng::AbstractRNG=Random.default_rng())
     return project_markov(rng, [m.A for m in mpms], env, n0, tspan;
                           n_reps=n_reps, initial_state=initial_state)
@@ -311,7 +311,8 @@ function StructuredPopulationCore.stochastic_growth_rate(mpms::AbstractVector{<:
                                                          env::MarkovEnvironment;
                                                          n_steps::Int=10000,
                                                          burn_in::Int=1000,
-                                                         initial_state::Union{Int,Nothing}=nothing,
+                                                         initial_state::Union{Int,Symbol,
+                                                                              Nothing}=nothing,
                                                          rng::AbstractRNG=Random.default_rng())
     return stochastic_growth_rate([m.A for m in mpms], env;
                                   n_steps=n_steps, burn_in=burn_in,
@@ -321,7 +322,8 @@ end
 function StructuredPopulationCore.stochastic_growth_rate(prob::MPMProblem;
                                                          n_steps::Union{Int,Nothing}=nothing,
                                                          burn_in::Union{Int,Nothing}=nothing,
-                                                         initial_state::Union{Int,Nothing}=nothing,
+                                                         initial_state::Union{Int,Symbol,
+                                                                              Nothing}=nothing,
                                                          rng::AbstractRNG=Random.default_rng())
     if prob.stochasticity isa StochasticKernelResampled &&
        prob.density isa DensityIndependent
@@ -346,7 +348,7 @@ end
 function StructuredPopulationCore.quasi_extinction(prob::MPMProblem;
                                                    threshold::Real=1.0,
                                                    n_reps::Int=100,
-                                                   initial_state::Union{Int,Nothing}=nothing,
+                                                   initial_state::Union{Int,Symbol,Nothing}=nothing,
                                                    rng::AbstractRNG=Random.default_rng())
     n_reps >= 1 || throw(ArgumentError("n_reps must be positive, got $n_reps"))
     if prob.stochasticity isa Demographic
@@ -371,7 +373,7 @@ function StructuredPopulationCore.quasi_extinction(mpms::AbstractVector{<:Matrix
                                                    env::MarkovEnvironment,
                                                    n0::AbstractVector, tspan::Int;
                                                    threshold::Real=1.0, n_reps::Int=100,
-                                                   initial_state::Union{Int,Nothing}=nothing,
+                                                   initial_state::Union{Int,Symbol,Nothing}=nothing,
                                                    rng::AbstractRNG=Random.default_rng())
     return quasi_extinction([m.A for m in mpms], env, n0, tspan;
                             threshold=threshold, n_reps=n_reps,

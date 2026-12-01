@@ -55,7 +55,7 @@ F_list = [F_annual, F_herb, F_tree]
 
 Mean life expectancy from a given starting stage, derived from the fundamental matrix $\mathbf{N} = (\mathbf{I} - \mathbf{U})^{-1}$:
 
-$$E[T] = \mathbf{e}_{\text{start}}^\top \mathbf{N} \mathbf{1}$$
+$$E[T] = \mathbf{1}^\top \mathbf{N} \mathbf{e}_{\text{start}}$$
 
 ```@example mpm
 for (name, U) in zip(species_names, U_list)

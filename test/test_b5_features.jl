@@ -84,7 +84,8 @@ using EcologicalInterfaces
     @testset "MarkovEnvironment integration in MPMProblem" begin
         A_good = MatrixProjectionModel([0.0 0.0; 0.6 0.3], [0.0 2.5; 0.0 0.0])
         A_bad = MatrixProjectionModel([0.0 0.0; 0.3 0.1], [0.0 0.8; 0.0 0.0])
-        env = MarkovEnvironment([0.75 0.25; 0.45 0.55])
+        env = MarkovEnvironment([0.75 0.25; 0.45 0.55]; state_names=[:good, :bad])
+        @test env.state_names == [:good, :bad]
         n0 = [20.0, 20.0]
 
         prob = MPMProblem([A_good, A_bad], env, n0, (0, 30))
@@ -92,17 +93,29 @@ using EcologicalInterfaces
         sol2 = solve(prob, DirectIteration(); rng=Xoshiro(123))
         @test sol1.u == sol2.u
         @test sol1.lambdas == sol2.lambdas
+        sol_sym = solve(prob, DirectIteration(); initial_state=:bad, rng=Xoshiro(123))
+        sol_int = solve(prob, DirectIteration(); initial_state=2, rng=Xoshiro(123))
+        @test sol_sym.u == sol_int.u
 
         λs1 = stoch_lambda(prob; n_steps=3000, burn_in=300, rng=Xoshiro(77))
         λs2 = stoch_lambda([A_good, A_bad], env; n_steps=3000, burn_in=300, rng=Xoshiro(77))
         @test λs1 == λs2
         @test lambda(A_bad) < λs1 < lambda(A_good)
+        @test stoch_lambda(prob; n_steps=500, burn_in=50, initial_state=:good,
+                           rng=Xoshiro(77)) ==
+              stoch_lambda(prob; n_steps=500, burn_in=50, initial_state=1,
+                           rng=Xoshiro(77))
 
         qe1 = quasi_extinction(prob; threshold=5.0, n_reps=50, rng=Xoshiro(55))
         qe2 = quasi_extinction([A_good, A_bad], env, n0, 30;
                                threshold=5.0, n_reps=50, rng=Xoshiro(55))
         @test qe1.prob_extinct == qe2.prob_extinct
         @test qe1.cumulative_risk == qe2.cumulative_risk
+        qe_sym = quasi_extinction(prob; threshold=5.0, n_reps=20, initial_state=:bad,
+                                  rng=Xoshiro(55))
+        qe_int = quasi_extinction(prob; threshold=5.0, n_reps=20, initial_state=2,
+                                  rng=Xoshiro(55))
+        @test qe_sym.prob_extinct == qe_int.prob_extinct
     end
 
     @testset "Transient attenuation & inertia (Stott et al. 2011)" begin

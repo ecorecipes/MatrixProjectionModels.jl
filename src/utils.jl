@@ -26,9 +26,9 @@ end
 """
     _fundamental_matrix(U::AbstractMatrix)
 
-Compute the fundamental matrix N = (I - U)^{-1}.
-N[i,j] gives expected time spent in stage j starting from stage i.
-Returns nothing if (I - U) is singular.
+Compute the fundamental matrix ``N = (I - U)^{-1}``.
+`N[i, j]` gives expected time spent in stage `i` starting from stage `j` (column `j`).
+Returns `nothing` if `(I - U)` is singular.
 """
 function _fundamental_matrix(U::AbstractMatrix)
     n = size(U, 1)

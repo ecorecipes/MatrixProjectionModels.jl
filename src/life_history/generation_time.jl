@@ -7,12 +7,18 @@ Based on Rage::gen_time with 3 methods.
     gen_time(matU::AbstractMatrix, matR::AbstractMatrix;
              start::Int=1, method::Symbol=:R0)
 
-Generation time: mean age of parents of offspring produced by a cohort.
+Generation time: mean age of parents of offspring produced by a cohort or stable population.
+All three methods use exact fundamental-matrix formulas (no `lx_crit` life-table truncation).
 
 # Methods
-- `:R0`: T = log(R0) / log(λ) — most common definition
-- `:cohort`: T = sum(x * lx * mx) / R0 — cohort-based mean age of reproduction
-- `:age_diff`: T = mean age of parents - mean age of offspring (from stable population)
+- `:R0`: ``T = \\log(R_0) / \\log(\\lambda)`` using the exact fundamental-matrix net
+  reproductive rate ``R_0 = \\rho(R (I - U)^{-1})``.
+- `:cohort`: exact cohort mean age of reproduction
+  ``\\mu_1 = \\sum_{x=0}^{\\infty} x l_x m_x / \\sum_{x=0}^{\\infty} l_x m_x = \\mathbf{1}^\\top R (N^2 - N) e_{\\text{start}} / \\mathbf{1}^\\top R N e_{\\text{start}}``
+  with ``N = (I - U)^{-1}``.
+- `:age_diff`: exact stable-population mean age of parents
+  ``A = \\sum_{x=0}^{\\infty} x \\lambda^{-x} l_x m_x / \\sum_{x=0}^{\\infty} \\lambda^{-x} l_x m_x = \\mathbf{1}^\\top R (N_\\lambda^2 - N_\\lambda) e_{\\text{start}} / \\mathbf{1}^\\top R N_\\lambda e_{\\text{start}}``
+  with ``N_\\lambda = (I - U / \\lambda)^{-1}``.
 
 # Arguments
 - `matU`: Survival matrix
@@ -25,7 +31,7 @@ function gen_time(matU::AbstractMatrix, matR::AbstractMatrix;
     _validate_start(start, n)
 
     if method == :R0
-        R0 = net_repro_rate(matU, matR; start=start)
+        R0 = net_repro_rate(matU, matR; start=start, method=:fundamental)
         R0 <= 0 && return Inf
         A = matU .+ matR
         λ = lambda(A)
@@ -33,25 +39,23 @@ function gen_time(matU::AbstractMatrix, matR::AbstractMatrix;
         return log(R0) / log(λ)
 
     elseif method == :cohort
-        lx = mpm_to_lx(matU; start=start)
-        mx = mpm_to_mx(matU, matR; start=start)
-        nages = min(length(lx), length(mx))
-        R0 = sum(lx[i] * mx[i] for i in 1:nages)
-        R0 <= 0 && return Inf
-        # Mean age of reproduction
-        return sum((i - 1) * lx[i] * mx[i] for i in 1:nages) / R0
+        N = _fundamental_matrix(matU)
+        N === nothing && return Inf
+        RN = matR * N
+        R0_c = sum(@view RN[:, start])
+        R0_c <= 0 && return Inf
+        num = sum(@view (matR * (N * N - N))[:, start])
+        return num / R0_c
 
     elseif method == :age_diff
         A = matU .+ matR
         λ = lambda(A)
         λ <= 0 && return Inf
-        lx = mpm_to_lx(matU; start=start)
-        mx = mpm_to_mx(matU, matR; start=start)
-        nages = min(length(lx), length(mx))
-        # T = Σ x * lx * mx * λ^(-x) / Σ lx * mx * λ^(-x)
-        num = sum((i - 1) * lx[i] * mx[i] * λ^(-(i - 1)) for i in 1:nages)
-        den = sum(lx[i] * mx[i] * λ^(-(i - 1)) for i in 1:nages)
-        den ≈ 0 && return Inf
+        N_λ = _fundamental_matrix(matU ./ λ)
+        N_λ === nothing && return Inf
+        den = sum(@view (matR * N_λ)[:, start])
+        (den <= 0 || den ≈ 0) && return Inf
+        num = sum(@view (matR * (N_λ * N_λ - N_λ))[:, start])
         return num / den
 
     else

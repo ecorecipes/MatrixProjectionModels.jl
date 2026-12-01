@@ -51,7 +51,9 @@ end
 """
     mature_age(matU::AbstractMatrix, matR::AbstractMatrix; start::Int=1)
 
-Mean age at reproductive maturity.
+Mean age at reproductive maturity (expected time spent in non-reproductive stages
+starting from stage `start`), computed as the column sum `sum(@view N_nr[:, start_pos])`
+of the non-reproductive fundamental matrix ``N_{\\text{nr}} = (I - U_{\\text{nr}})^{-1}``.
 """
 function mature_age(matU::AbstractMatrix, matR::AbstractMatrix; start::Int=1)
     n = size(matU, 1)
@@ -79,7 +81,7 @@ function mature_age(matU::AbstractMatrix, matR::AbstractMatrix; start::Int=1)
         start_pos = findfirst(==(start), nr_idx)
         start_pos === nothing && return 0.0
 
-        return sum(N_nr[start_pos, :])
+        return sum(@view N_nr[:, start_pos])
     else
         return 0.0  # Start stage is already reproductive
     end
