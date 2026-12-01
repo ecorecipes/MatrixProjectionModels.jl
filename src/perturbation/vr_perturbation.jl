@@ -51,21 +51,19 @@ function perturb_vr(matU::AbstractMatrix, matF::AbstractMatrix;
     stasis_mat = diagm(diag(matU))
     # Growth: upper triangle of U (transitions to earlier/smaller stages)
     growth_mat = zeros(n, n)
-    for j in 1:n, i in 1:(j-1)
+    for j in 1:n, i in 1:(j - 1)
         growth_mat[i, j] = matU[i, j]
     end
     # Shrinkage: lower triangle of U (below diagonal)
     shrinkage_mat = zeros(n, n)
-    for j in 1:n, i in (j+1):n
+    for j in 1:n, i in (j + 1):n
         shrinkage_mat[i, j] = matU[i, j]
     end
 
-    return (
-        survival = _perturb_component(matU, A),
-        growth = _perturb_component(growth_mat, A),
-        shrinkage = _perturb_component(shrinkage_mat, A),
-        stasis = _perturb_component(stasis_mat, A),
-        fecundity = _perturb_component(matF, A),
-        clonality = _perturb_component(C, A)
-    )
+    return (survival=_perturb_component(matU, A),
+            growth=_perturb_component(growth_mat, A),
+            shrinkage=_perturb_component(shrinkage_mat, A),
+            stasis=_perturb_component(stasis_mat, A),
+            fecundity=_perturb_component(matF, A),
+            clonality=_perturb_component(C, A))
 end

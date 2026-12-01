@@ -362,7 +362,7 @@ For a periodically forced system, the correct asymptotic growth metric is the do
 ```@example mpm
 P = Matrix{Float64}(I, 3, 3)
 for t in 0:51
-    P = build_matrix(sol_seasonal.u[t+1], nothing, t) * P
+    global P = build_matrix(sol_seasonal.u[t+1], nothing, t) * P
 end
 
 ea_annual = eigen(P)

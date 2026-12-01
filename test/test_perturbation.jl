@@ -65,7 +65,7 @@
         # For A_good = 1.25 A_unit and A_bad = 0.80 A_unit with equal probability,
         # E^μ = E^S - E^σ has analytical sum c̄ * E[1/c] = 1.025^2 = 1.050625 (Tuljapurkar 2003).
         A_good = 1.25 .* A_unit
-        A_bad  = 0.80 .* A_unit
+        A_bad = 0.80 .* A_unit
         E_stoch = perturb_stochastic([A_good, A_bad]; type=:elasticity, n_sim=10000,
                                      rng=MersenneTwister(123))
         @test all(isfinite.(E_stoch))
@@ -84,8 +84,10 @@
         A_trans = [0.9 10.0; 0.01 0.1]
         true_log_λ = log(lambda(A_trans))
         env_seq = ones(Int, 100)
-        log_λ_noburn = MatrixProjectionModels._stochastic_log_lambda([A_trans], env_seq; burn=0)
-        log_λ_burned = MatrixProjectionModels._stochastic_log_lambda([A_trans], env_seq; burn=20)
+        log_λ_noburn = MatrixProjectionModels._stochastic_log_lambda([A_trans], env_seq;
+                                                                     burn=0)
+        log_λ_burned = MatrixProjectionModels._stochastic_log_lambda([A_trans], env_seq;
+                                                                     burn=20)
         @test abs(log_λ_burned - true_log_λ) < 1e-5
         @test abs(log_λ_noburn - true_log_λ) > 1e-2
 

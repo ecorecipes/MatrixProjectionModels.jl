@@ -11,6 +11,7 @@ This vignette demonstrates `MarkovEnvironment` and `project_markov()` for stocha
 ```@example mpm
 using MatrixProjectionModels
 using LinearAlgebra
+using Statistics
 using Plots
 ```
 

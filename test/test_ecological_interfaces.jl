@@ -16,7 +16,9 @@ using EcologicalInterfaces
         orig_U = copy(mpm.U)
         orig_F = copy(mpm.F)
 
-        p_scaled = EcologicalInterfaces.with_parameters(prob, (; survival_scale=0.8, fecundity_scale=1.2))
+        p_scaled = EcologicalInterfaces.with_parameters(prob,
+                                                        (; survival_scale=0.8,
+                                                         fecundity_scale=1.2))
         @test mpm.U == orig_U
         @test mpm.F == orig_F
         @test p_scaled.matrix.U ≈ 0.8 .* U
@@ -43,7 +45,8 @@ using EcologicalInterfaces
         @test prob.matrix.A == mpm.A  # non-mutating
 
         # Stage-specific harvest vector
-        p_harv_vec = EcologicalInterfaces.apply_action(prob, (; harvest_fraction=[0.0, 0.1, 0.5]))
+        p_harv_vec = EcologicalInterfaces.apply_action(prob,
+                                                       (; harvest_fraction=[0.0, 0.1, 0.5]))
         @test p_harv_vec.matrix.A[:, 1] ≈ mpm.A[:, 1]
         @test p_harv_vec.matrix.A[:, 2] ≈ 0.9 .* mpm.A[:, 2]
         @test p_harv_vec.matrix.A[:, 3] ≈ 0.5 .* mpm.A[:, 3]
@@ -52,7 +55,8 @@ using EcologicalInterfaces
         # Supplementation: scalar, vector, and stage Pair
         p_supp_s = EcologicalInterfaces.apply_action(prob, (; supplementation=15.0))
         @test p_supp_s.n0 ≈ [55.0, 20.0, 10.0]
-        p_supp_v = EcologicalInterfaces.apply_action(prob, (; supplementation=[5.0, 10.0, 0.0]))
+        p_supp_v = EcologicalInterfaces.apply_action(prob,
+                                                     (; supplementation=[5.0, 10.0, 0.0]))
         @test p_supp_v.n0 ≈ [45.0, 30.0, 10.0]
         p_supp_p = EcologicalInterfaces.apply_action(prob, (; release=3 => 7.0))
         @test p_supp_p.n0 ≈ [40.0, 20.0, 17.0]
@@ -101,9 +105,15 @@ using EcologicalInterfaces
         @test do1.final_abundance ≈ sum(dsol1.u[end])
 
         # Full 4-verb decision-analysis pipeline: with_parameters -> apply_action -> simulate -> outcome
-        p_draw = EcologicalInterfaces.with_parameters(dprob, (; survival_scale=0.95, fecundity_scale=1.1))
-        p_act = EcologicalInterfaces.apply_action(p_draw, (; harvest=0.1, supplementation=[5.0, 0.0, 0.0]))
-        o_pipe = EcologicalInterfaces.outcome(p_act, EcologicalInterfaces.simulate(p_act; rng=MersenneTwister(7)))
+        p_draw = EcologicalInterfaces.with_parameters(dprob,
+                                                      (; survival_scale=0.95,
+                                                       fecundity_scale=1.1))
+        p_act = EcologicalInterfaces.apply_action(p_draw,
+                                                  (; harvest=0.1,
+                                                   supplementation=[5.0, 0.0, 0.0]))
+        o_pipe = EcologicalInterfaces.outcome(p_act,
+                                              EcologicalInterfaces.simulate(p_act;
+                                                                            rng=MersenneTwister(7)))
         @test all(v -> v isa Real && isfinite(v), values(o_pipe))
         @test o_pipe.final_abundance >= 0.0
     end
@@ -115,7 +125,8 @@ using EcologicalInterfaces
             s = 1.0 / (1.0 + N / K)
             return [0.0 2.0 * s; 0.5 * s 0.4]
         end
-        dd_prob = MPMProblem(DensityDependent(), dd_fn, [10.0, 10.0], (0, 15); p=(; K=100.0))
+        dd_prob = MPMProblem(DensityDependent(), dd_fn, [10.0, 10.0], (0, 15);
+                             p=(; K=100.0))
         dd_p2 = EcologicalInterfaces.with_parameters(dd_prob, (; K=200.0))
         dd_a = EcologicalInterfaces.apply_action(dd_p2, (; harvest=0.1))
         sol_dd = EcologicalInterfaces.simulate(dd_a; rng=MersenneTwister(1))

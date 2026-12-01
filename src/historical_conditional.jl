@@ -31,8 +31,8 @@ function conditional_ahistorical(lag_matrix::AbstractMatrix, n_stages::Int;
                                  condition_stage::Union{Int,Nothing}=nothing)
     n = n_stages
     expected_size = n * n
-    size(lag_matrix, 1) == expected_size || throw(DimensionMismatch(
-        "Expected $(expected_size)×$(expected_size) historical matrix for $n stages"))
+    size(lag_matrix, 1) == expected_size ||
+        throw(DimensionMismatch("Expected $(expected_size)×$(expected_size) historical matrix for $n stages"))
 
     if condition_stage !== nothing
         return _extract_conditional(lag_matrix, n, condition_stage)

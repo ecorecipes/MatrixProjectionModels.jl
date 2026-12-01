@@ -22,7 +22,7 @@ The standard model `n(t+1) = A·n(t)` is generalized to
 - `C_lag::Int`: Lag for clonal fecundity (default 1)
 """
 struct LaggedMPM{T<:Real}
-    mpm::MatrixProjectionModel{T, Matrix{T}}
+    mpm::MatrixProjectionModel{T,Matrix{T}}
     augmented::Matrix{T}
     lag_structure::TimeLagStructure
     U_lag::Int
@@ -38,7 +38,8 @@ and fecundity (F, C) acts on the previous time step's state.
 
 The maximum lag determines the augmented state dimension: `(max_lag + 1) × n_stages`.
 """
-function LaggedMPM(mpm::MatrixProjectionModel{T}; U_lag::Int=0, F_lag::Int=1, C_lag::Int=1) where {T}
+function LaggedMPM(mpm::MatrixProjectionModel{T}; U_lag::Int=0, F_lag::Int=1,
+                   C_lag::Int=1) where {T}
     max_lag = max(U_lag, F_lag, C_lag)
     max_lag > 0 || throw(ArgumentError("At least one lag must be > 0"))
     lag_structure = TimeLagStructure(max_lag)
@@ -63,7 +64,7 @@ end
 Create a lagged MPM directly from a vector of lag kernel matrices `[K_0, K_1, ..., K_L]`.
 """
 function LaggedMPM(lag_kernels::AbstractVector{<:AbstractMatrix{T}};
-        lag_structure::Union{Nothing, TimeLagStructure}=nothing) where {T}
+                   lag_structure::Union{Nothing,TimeLagStructure}=nothing) where {T}
     L = length(lag_kernels) - 1
     if lag_structure === nothing
         lag_structure = TimeLagStructure(L)
@@ -81,13 +82,17 @@ Base.eltype(::LaggedMPM{T}) where {T} = T
 function Base.show(io::IO, lm::LaggedMPM)
     n = n_stages(lm.mpm)
     L = lm.lag_structure.max_lag
-    print(io, "LaggedMPM($(n) stages, max_lag=$L)")
+    return print(io, "LaggedMPM($(n) stages, max_lag=$L)")
 end
 
 # Analysis dispatches — extend StructuredPopulationCore functions
 StructuredPopulationCore.lambda(lm::LaggedMPM) = lambda(lm.augmented)
-StructuredPopulationCore.stable_distribution(lm::LaggedMPM) = stable_distribution(lm.augmented)
-StructuredPopulationCore.reproductive_value(lm::LaggedMPM) = reproductive_value(lm.augmented)
+function StructuredPopulationCore.stable_distribution(lm::LaggedMPM)
+    return stable_distribution(lm.augmented)
+end
+function StructuredPopulationCore.reproductive_value(lm::LaggedMPM)
+    return reproductive_value(lm.augmented)
+end
 StructuredPopulationCore.sensitivity(lm::LaggedMPM) = sensitivity(lm.augmented)
 StructuredPopulationCore.elasticity(lm::LaggedMPM) = elasticity(lm.augmented)
 StructuredPopulationCore.damping_ratio(lm::LaggedMPM) = damping_ratio(lm.augmented)
@@ -99,15 +104,15 @@ Net reproductive rate for a lagged MPM, using the augmented fundamental matrix a
 """
 function net_repro_rate(lm::LaggedMPM; kwargs...)
     result = extract_lag_components(lm.augmented, n_stages(lm.mpm), lm.lag_structure)
-    net_repro_rate_lagged(result.kernels, lm.lag_structure)
+    return net_repro_rate_lagged(result.kernels, lm.lag_structure)
 end
 
 # --- MPMProblem convenience constructor for LaggedMPM ---
 
 function MPMProblem(lm::LaggedMPM, n0::AbstractVector, tspan::Tuple{Int,Int}; kwargs...)
     structure = is_leslie(lm.mpm.A) ? LeslieMPM() : LefkovitchMPM()
-    MPMProblem(structure, DensityIndependent(), Deterministic(),
-               lm, n0, tspan; kwargs...)
+    return MPMProblem(structure, DensityIndependent(), Deterministic(),
+                      lm, n0, tspan; kwargs...)
 end
 
 # --- Solve dispatches for LaggedMPM ---

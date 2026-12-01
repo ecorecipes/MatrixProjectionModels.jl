@@ -39,7 +39,8 @@ function mpm_collapse(matU::AbstractMatrix, matF::AbstractMatrix,
     size(matF) == (n, n) || throw(DimensionMismatch("matF must match matU dimensions"))
     C = matC === nothing ? zeros(Float64, n, n) : float.(matC)
     size(C) == (n, n) || throw(DimensionMismatch("matC must match matU dimensions"))
-    isempty(collapse) && throw(ArgumentError("collapse must contain at least one stage group"))
+    isempty(collapse) &&
+        throw(ArgumentError("collapse must contain at least one stage group"))
 
     for (k, group) in enumerate(collapse)
         isempty(group) && throw(ArgumentError("collapse group $k is empty"))

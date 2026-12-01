@@ -21,7 +21,7 @@
         @test length(sol.lambdas) == 50
 
         # For periodic matrix, geometric mean of per-step lambdas converges to λ
-        geom_mean = exp(mean(log.(sol.lambdas[end-9:end])))
+        geom_mean = exp(mean(log.(sol.lambdas[(end - 9):end])))
         @test geom_mean ≈ sqrt(1.5) atol=0.05
     end
 
@@ -79,11 +79,13 @@
         dd_sol = solve(dd_prob, DirectIteration())
         @test all(isfinite, dd_sol.lambdas)
 
-        stoch_kernel_sol = solve(MPMProblem(StochasticKernelResampled(), [A0, A0], n0, (0, 3)), DirectIteration())
+        stoch_kernel_sol = solve(MPMProblem(StochasticKernelResampled(), [A0, A0], n0,
+                                            (0, 3)), DirectIteration())
         @test all(isfinite, stoch_kernel_sol.lambdas)
 
-        stoch_param_prob = MPMProblem(StochasticParameterResampled(), _ -> zeros(2, 2), n0, (0, 3);
-            env_state = (rng, t) -> nothing)
+        stoch_param_prob = MPMProblem(StochasticParameterResampled(), _ -> zeros(2, 2), n0,
+                                      (0, 3);
+                                      env_state=(rng, t) -> nothing)
         stoch_param_sol = solve(stoch_param_prob, DirectIteration(); rng=MersenneTwister(7))
         @test all(isfinite, stoch_param_sol.lambdas)
     end

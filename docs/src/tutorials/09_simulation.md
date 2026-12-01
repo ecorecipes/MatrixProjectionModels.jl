@@ -205,7 +205,7 @@ for sim in 1:n_sims
     total = [sum(u) for u in sol_pva.u]
     push!(trajectories, total)
     if any(total .< quasi_ext_threshold)
-        extinct_count += 1
+        global extinct_count += 1
     end
 end
 

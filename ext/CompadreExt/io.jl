@@ -7,7 +7,7 @@ JLD2 (`.jld2`), and RData/RDS (`.RData`, `.rdata`, `.rds`).
 """
 
 const COMPADRE_URL = "https://compadre-db.org/Data/CompadreDownload"
-const COMADRE_URL  = "https://compadre-db.org/Data/ComadreDownload"
+const COMADRE_URL = "https://compadre-db.org/Data/ComadreDownload"
 
 # ==============================================================================
 # Lightweight self-contained JSON serializer & parser (zero extra dependencies)
@@ -31,12 +31,12 @@ function _json_escape(io::IO, s::AbstractString)
         elseif c == '\t'
             write(io, "\\t")
         elseif UInt32(c) < 0x20
-            write(io, "\\u", lpad(string(UInt32(c), base=16), 4, '0'))
+            write(io, "\\u", lpad(string(UInt32(c); base=16), 4, '0'))
         else
             write(io, c)
         end
     end
-    write(io, '"')
+    return write(io, '"')
 end
 
 function _write_json(io::IO, x)
@@ -120,17 +120,17 @@ function _jp_parse_value!(p::_JsonParser)
     elseif b == UInt8('"')
         return _jp_parse_string!(p)
     elseif b == UInt8('t')
-        p.pos + 3 <= length(p.buf) && String(p.buf[p.pos:p.pos+3]) == "true" ||
+        p.pos + 3 <= length(p.buf) && String(p.buf[p.pos:(p.pos + 3)]) == "true" ||
             error("Invalid JSON literal at byte $(p.pos)")
         p.pos += 4
         return true
     elseif b == UInt8('f')
-        p.pos + 4 <= length(p.buf) && String(p.buf[p.pos:p.pos+4]) == "false" ||
+        p.pos + 4 <= length(p.buf) && String(p.buf[p.pos:(p.pos + 4)]) == "false" ||
             error("Invalid JSON literal at byte $(p.pos)")
         p.pos += 5
         return false
     elseif b == UInt8('n')
-        p.pos + 3 <= length(p.buf) && String(p.buf[p.pos:p.pos+3]) == "null" ||
+        p.pos + 3 <= length(p.buf) && String(p.buf[p.pos:(p.pos + 3)]) == "null" ||
             error("Invalid JSON literal at byte $(p.pos)")
         p.pos += 4
         return nothing
@@ -173,7 +173,7 @@ function _jp_parse_string!(p::_JsonParser)
                 write(io, '\t')
             elseif esc == UInt8('u')
                 p.pos + 3 > n && error("Incomplete \\u escape in JSON")
-                hex = String(p.buf[p.pos:p.pos+3])
+                hex = String(p.buf[p.pos:(p.pos + 3)])
                 p.pos += 4
                 write(io, Char(parse(UInt32, hex; base=16)))
             else
@@ -183,7 +183,7 @@ function _jp_parse_string!(p::_JsonParser)
             write(io, b)
         end
     end
-    error("Unterminated JSON string")
+    return error("Unterminated JSON string")
 end
 
 function _jp_parse_number!(p::_JsonParser)
@@ -205,7 +205,7 @@ function _jp_parse_number!(p::_JsonParser)
             break
         end
     end
-    s = String(p.buf[start_pos:p.pos-1])
+    s = String(p.buf[start_pos:(p.pos - 1)])
     return is_float ? parse(Float64, s) : parse(Int, s)
 end
 
@@ -274,7 +274,8 @@ end
 
 function _nested_to_matrix(raw)
     raw === nothing && return zeros(Float64, 0, 0)
-    raw isa AbstractMatrix && return Float64[ismissing(x) || x === nothing ? NaN : Float64(x) for x in raw]
+    raw isa AbstractMatrix &&
+        return Float64[ismissing(x) || x === nothing ? NaN : Float64(x) for x in raw]
     raw isa Number && return fill(Float64(raw), 1, 1)
     isempty(raw) && return zeros(Float64, 0, 0)
     if raw[1] isa AbstractVector
@@ -283,13 +284,16 @@ function _nested_to_matrix(raw)
         M = Matrix{Float64}(undef, nr, nc)
         for i in 1:nr, j in 1:nc
             v = raw[i][j]
-            M[i, j] = (v === nothing || ismissing(v) || (v isa AbstractString && lowercase(v) in ("nan", "na"))) ? NaN : Float64(v)
+            M[i, j] = (v === nothing || ismissing(v) ||
+                       (v isa AbstractString && lowercase(v) in ("nan", "na"))) ? NaN :
+                      Float64(v)
         end
         return M
     else
         vals = Float64[(v === nothing || ismissing(v)) ? NaN : Float64(v) for v in raw]
         d = isqrt(length(vals))
-        d * d == length(vals) || throw(ArgumentError("Cannot reshape flat vector of length $(length(vals)) into square matrix"))
+        d * d == length(vals) ||
+            throw(ArgumentError("Cannot reshape flat vector of length $(length(vals)) into square matrix"))
         return reshape(vals, d, d)
     end
 end
@@ -300,11 +304,9 @@ function _matrix_to_nested(M::AbstractMatrix)
 end
 
 function _stage_classes_to_dicts(stages::Vector{MPM.StageClass})
-    return [Dict{String,Any}(
-        "organized" => _stage_class_type_str(s.organized),
-        "author" => s.author,
-        "number" => s.number,
-    ) for s in stages]
+    return [Dict{String,Any}("organized" => _stage_class_type_str(s.organized),
+                             "author" => s.author,
+                             "number" => s.number) for s in stages]
 end
 
 function _dicts_to_stage_classes(raw)
@@ -337,20 +339,17 @@ function _cdb_to_dict(cdb::CompadreDB)
             end
         end
         cm = mats[i]
-        records[i] = Dict{String,Any}(
-            "metadata" => md,
-            "matA" => _matrix_to_nested(cm.matA),
-            "matU" => _matrix_to_nested(cm.matU),
-            "matF" => _matrix_to_nested(cm.matF),
-            "matC" => _matrix_to_nested(cm.matC),
-            "matrixClass" => _stage_classes_to_dicts(cm.matrixClass),
-        )
+        records[i] = Dict{String,Any}("metadata" => md,
+                                      "matA" => _matrix_to_nested(cm.matA),
+                                      "matU" => _matrix_to_nested(cm.matU),
+                                      "matF" => _matrix_to_nested(cm.matF),
+                                      "matC" => _matrix_to_nested(cm.matC),
+                                      "matrixClass" =>
+                                          _stage_classes_to_dicts(cm.matrixClass))
     end
-    return Dict{String,Any}(
-        "version" => getfield(cdb, :version),
-        "db_type" => string(getfield(cdb, :db_type)),
-        "records" => records,
-    )
+    return Dict{String,Any}("version" => getfield(cdb, :version),
+                            "db_type" => string(getfield(cdb, :db_type)),
+                            "records" => records)
 end
 
 function _dict_to_cdb(d::AbstractDict)
@@ -430,7 +429,8 @@ function _parse_rdata_compadre(raw, path::AbstractString)
         mat_list = obj["mat"]
         mc_list = get(obj, "matrixClass", nothing)
         ver_raw = get(obj, "version", "unknown")
-        version = ver_raw isa AbstractDict ? string(get(ver_raw, "Version", "unknown")) : string(ver_raw)
+        version = ver_raw isa AbstractDict ? string(get(ver_raw, "Version", "unknown")) :
+                  string(ver_raw)
 
         n = length(mat_list)
         mats = Vector{CompadreMat{Float64}}(undef, n)
@@ -446,8 +446,10 @@ function _parse_rdata_compadre(raw, path::AbstractString)
                 if mc isa DataFrame && nrow(mc) > 0
                     for r in 1:nrow(mc)
                         org = string(mc[r, :MatrixClassOrganized])
-                        auth = "MatrixClassAuthor" in names(mc) ? string(mc[r, :MatrixClassAuthor]) : ""
-                        num = "MatrixClassNumber" in names(mc) ? Int(mc[r, :MatrixClassNumber]) : r
+                        auth = "MatrixClassAuthor" in names(mc) ?
+                               string(mc[r, :MatrixClassAuthor]) : ""
+                        num = "MatrixClassNumber" in names(mc) ?
+                              Int(mc[r, :MatrixClassNumber]) : r
                         push!(sc, MPM.StageClass(_parse_stage_class_type(org), auth, num))
                     end
                 elseif mc isa AbstractDict && haskey(mc, "MatrixClassOrganized")
@@ -455,8 +457,9 @@ function _parse_rdata_compadre(raw, path::AbstractString)
                     auths = get(mc, "MatrixClassAuthor", fill("", length(orgs)))
                     nums = get(mc, "MatrixClassNumber", collect(1:length(orgs)))
                     for r in eachindex(orgs)
-                        push!(sc, MPM.StageClass(_parse_stage_class_type(string(orgs[r])),
-                                                 string(auths[r]), Int(nums[r])))
+                        push!(sc,
+                              MPM.StageClass(_parse_stage_class_type(string(orgs[r])),
+                                             string(auths[r]), Int(nums[r])))
                     end
                 end
             end
@@ -469,9 +472,12 @@ function _parse_rdata_compadre(raw, path::AbstractString)
     if obj isa AbstractDict && haskey(obj, "matA")
         n = length(obj["matA"])
         matA_v = [_nested_to_matrix(x) for x in obj["matA"]]
-        matU_v = haskey(obj, "matU") ? [_nested_to_matrix(x) for x in obj["matU"]] : [copy(A) for A in matA_v]
-        matF_v = haskey(obj, "matF") ? [_nested_to_matrix(x) for x in obj["matF"]] : [zeros(Float64, size(A)) for A in matA_v]
-        matC_v = haskey(obj, "matC") ? [_nested_to_matrix(x) for x in obj["matC"]] : [zeros(Float64, size(A)) for A in matA_v]
+        matU_v = haskey(obj, "matU") ? [_nested_to_matrix(x) for x in obj["matU"]] :
+                 [copy(A) for A in matA_v]
+        matF_v = haskey(obj, "matF") ? [_nested_to_matrix(x) for x in obj["matF"]] :
+                 [zeros(Float64, size(A)) for A in matA_v]
+        matC_v = haskey(obj, "matC") ? [_nested_to_matrix(x) for x in obj["matC"]] :
+                 [zeros(Float64, size(A)) for A in matA_v]
         df = DataFrame()
         for (k, v) in obj
             k in ("matA", "matU", "matF", "matC") && continue
@@ -484,7 +490,7 @@ function _parse_rdata_compadre(raw, path::AbstractString)
                                  db_type=db_type)
     end
 
-    throw(ArgumentError("Unrecognized COMPADRE/COMADRE RData structure in $path"))
+    return throw(ArgumentError("Unrecognized COMPADRE/COMADRE RData structure in $path"))
 end
 
 # ==============================================================================
@@ -512,33 +518,33 @@ function MPM.cdb_save(cdb::CompadreDB, path::AbstractString)
         mkpath(p)
         CSV.write(joinpath(p, "metadata.csv"), MPM.cdb_metadata(cdb))
         d = _cdb_to_dict(cdb)
-        mat_records = [Dict{String,Any}(
-            "matA" => r["matA"],
-            "matU" => r["matU"],
-            "matF" => r["matF"],
-            "matC" => r["matC"],
-            "matrixClass" => r["matrixClass"],
-        ) for r in d["records"]]
+        mat_records = [Dict{String,Any}("matA" => r["matA"],
+                                        "matU" => r["matU"],
+                                        "matF" => r["matF"],
+                                        "matC" => r["matC"],
+                                        "matrixClass" => r["matrixClass"])
+                       for r in d["records"]]
         open(joinpath(p, "matrices.json"), "w") do io
-            _write_json(io, mat_records)
+            return _write_json(io, mat_records)
         end
         open(joinpath(p, "info.toml"), "w") do io
-            TOML.print(io, Dict("version" => getfield(cdb, :version),
-                                "db_type" => string(getfield(cdb, :db_type))))
+            return TOML.print(io,
+                              Dict("version" => getfield(cdb, :version),
+                                   "db_type" => string(getfield(cdb, :db_type))))
         end
         return p
     elseif ext == ".json"
         dir = dirname(p)
         !isempty(dir) && mkpath(dir)
         open(p, "w") do io
-            _write_json(io, _cdb_to_dict(cdb))
+            return _write_json(io, _cdb_to_dict(cdb))
         end
         return p
     elseif ext == ".toml"
         dir = dirname(p)
         !isempty(dir) && mkpath(dir)
         open(p, "w") do io
-            TOML.print(io, _cdb_to_dict(cdb))
+            return TOML.print(io, _cdb_to_dict(cdb))
         end
         return p
     elseif ext == ".csv"
@@ -557,18 +563,17 @@ function MPM.cdb_save(cdb::CompadreDB, path::AbstractString)
         sc_auth = [[s.author for s in m.matrixClass] for m in mats]
         sc_num = [[s.number for s in m.matrixClass] for m in mats]
         JLD2.jldsave(p;
-            version = getfield(cdb, :version),
-            db_type = string(getfield(cdb, :db_type)),
-            meta_cols = meta_cols,
-            meta_vals = meta_vals,
-            matA = [m.matA for m in mats],
-            matU = [m.matU for m in mats],
-            matF = [m.matF for m in mats],
-            matC = [m.matC for m in mats],
-            sc_org = sc_org,
-            sc_auth = sc_auth,
-            sc_num = sc_num,
-        )
+                     version=getfield(cdb, :version),
+                     db_type=string(getfield(cdb, :db_type)),
+                     meta_cols=meta_cols,
+                     meta_vals=meta_vals,
+                     matA=[m.matA for m in mats],
+                     matU=[m.matU for m in mats],
+                     matF=[m.matF for m in mats],
+                     matC=[m.matC for m in mats],
+                     sc_org=sc_org,
+                     sc_auth=sc_auth,
+                     sc_num=sc_num)
         return p
     else
         throw(ArgumentError("Unsupported save format $(repr(ext)) for path $(repr(p)). Use .json, .toml, .csv, .jld2, or a directory."))
@@ -610,7 +615,8 @@ function MPM.cdb_load(path::AbstractString)
         end
 
         n = length(raw_mats)
-        nrow(df) == n || throw(DimensionMismatch("metadata.csv has $(nrow(df)) rows, but matrices has $n entries"))
+        nrow(df) == n ||
+            throw(DimensionMismatch("metadata.csv has $(nrow(df)) rows, but matrices has $n entries"))
         mats = Vector{CompadreMat{Float64}}(undef, n)
         for i in 1:n
             r = raw_mats[i]
@@ -633,7 +639,8 @@ function MPM.cdb_load(path::AbstractString)
         return _dict_to_cdb(d)
     elseif ext == ".csv"
         df = CSV.read(p, DataFrame)
-        "matA" in names(df) || throw(ArgumentError("CSV file $p must contain a matA column"))
+        "matA" in names(df) ||
+            throw(ArgumentError("CSV file $p must contain a matA column"))
         n = nrow(df)
         mats = Vector{CompadreMat{Float64}}(undef, n)
         has_u = "matU" in names(df)
@@ -647,15 +654,18 @@ function MPM.cdb_load(path::AbstractString)
             U = has_u ? _flat_string_to_matrix(df[i, :matU]) : copy(A)
             F = has_f ? _flat_string_to_matrix(df[i, :matF]) : zeros(Float64, size(A))
             C = has_c ? _flat_string_to_matrix(df[i, :matC]) : zeros(Float64, size(A))
-            sc = has_org ? _flat_strings_to_stage_classes(
-                df[i, :matrixClassOrganized],
-                has_auth ? df[i, :matrixClassAuthor] : missing,
-                has_num ? df[i, :matrixClassNumber] : missing,
-            ) : MPM.StageClass[]
+            sc = has_org ?
+                 _flat_strings_to_stage_classes(df[i, :matrixClassOrganized],
+                                                has_auth ? df[i, :matrixClassAuthor] :
+                                                missing,
+                                                has_num ? df[i, :matrixClassNumber] :
+                                                missing) : MPM.StageClass[]
             mats[i] = CompadreMat(A, U, F, C, sc)
         end
-        drop_cols = Symbol[Symbol(c) for c in ("matA", "matU", "matF", "matC",
-            "matrixClassOrganized", "matrixClassAuthor", "matrixClassNumber") if c in names(df)]
+        drop_cols = Symbol[Symbol(c)
+                           for c in ("matA", "matU", "matF", "matC",
+                                     "matrixClassOrganized", "matrixClassAuthor",
+                                     "matrixClassNumber") if c in names(df)]
         meta = isempty(drop_cols) ? copy(df) : select(df, Not(drop_cols); copycols=true)
         return _assemble_cdb(meta, mats; version="csv", db_type=:compadre)
     elseif ext == ".jld2"
@@ -734,7 +744,8 @@ function MPM.cdb_fetch(source::Union{Symbol,AbstractString}=:compadre;
         end
         if startswith(src, "http://") || startswith(src, "https://")
             return _fetch_from_url(src; save=save, destination=destination,
-                                   cache_dir=cache_dir, force=force, default_name=basename(src))
+                                   cache_dir=cache_dir, force=force,
+                                   default_name=basename(src))
         end
         throw(ArgumentError("Source $(repr(src)) is neither an existing local path nor an http(s)/file URL"))
     end
@@ -742,7 +753,8 @@ function MPM.cdb_fetch(source::Union{Symbol,AbstractString}=:compadre;
     source in (:compadre, :comadre) ||
         throw(ArgumentError("db_type must be :compadre or :comadre (or a local path / URL), got :$source"))
 
-    target_url = url !== nothing ? String(url) : (source === :compadre ? COMPADRE_URL : COMADRE_URL)
+    target_url = url !== nothing ? String(url) :
+                 (source === :compadre ? COMPADRE_URL : COMADRE_URL)
     default_name = source === :compadre ? "COMPADRE.RData" : "COMADRE.RData"
 
     # If url is a local path or file:// URL, handle offline cleanly

@@ -50,17 +50,18 @@ Construct a `MatrixProjectionModel` from named stages and sparse
 with U=A, F=0, C=0 (unknown decomposition).
 """
 function MatrixProjectionModel(stage_names::AbstractVector{Symbol},
-                               transitions::Pair{Pair{Symbol,Symbol}, <:Real}...;
+                               transitions::Pair{Pair{Symbol,Symbol},<:Real}...;
                                stages::Vector{StageClass}=StageClass[])
     n = length(stage_names)
     stage_idx = Dict(s => i for (i, s) in enumerate(stage_names))
-    T = isempty(transitions) ? Float64 : promote_type(map(t -> typeof(t.second), transitions)...)
+    T = isempty(transitions) ? Float64 :
+        promote_type(map(t -> typeof(t.second), transitions)...)
     T = T <: AbstractFloat ? T : Float64
     A = _transitions_to_matrix(T, stage_idx, n, transitions)
     U = copy(A)
     F = zeros(T, n, n)
     C = zeros(T, n, n)
-    _mpm_construct(A, U, F, C, stages, collect(Symbol, stage_names))
+    return _mpm_construct(A, U, F, C, stages, collect(Symbol, stage_names))
 end
 
 # Constructor: U/F/C from sparse transitions
@@ -80,11 +81,9 @@ function MatrixProjectionModel(stage_names::AbstractVector{Symbol};
     stage_idx = Dict(s => i for (i, s) in enumerate(stage_names))
 
     # Determine element type from all entries
-    all_vals = vcat(
-        [t.second for t in U],
-        [t.second for t in F],
-        [t.second for t in C]
-    )
+    all_vals = vcat([t.second for t in U],
+                    [t.second for t in F],
+                    [t.second for t in C])
     T = isempty(all_vals) ? Float64 : promote_type(map(typeof, all_vals)...)
     T = T <: AbstractFloat ? T : Float64
 
@@ -93,5 +92,5 @@ function MatrixProjectionModel(stage_names::AbstractVector{Symbol};
     C_mat = _transitions_to_matrix(T, stage_idx, n, C)
     A_mat = U_mat .+ F_mat .+ C_mat
 
-    _mpm_construct(A_mat, U_mat, F_mat, C_mat, stages, collect(Symbol, stage_names))
+    return _mpm_construct(A_mat, U_mat, F_mat, C_mat, stages, collect(Symbol, stage_names))
 end

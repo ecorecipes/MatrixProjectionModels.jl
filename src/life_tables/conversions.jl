@@ -12,7 +12,7 @@ px[x] = lx[x+1] / lx[x]. Last value is 0 (absorbing).
 function lx_to_px(lx::AbstractVector)
     n = length(lx)
     px = zeros(n)
-    for i in 1:(n-1)
+    for i in 1:(n - 1)
         px[i] = lx[i] > 0 ? lx[i+1] / lx[i] : 0.0
     end
     px[n] = 0.0

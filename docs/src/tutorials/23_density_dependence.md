@@ -100,6 +100,7 @@ spec = DensityVitalRateSpec(
 )
 
 # Manual density-dependent projection
+using Statistics
 n = [50.0, 30.0, 20.0]
 T_steps = 100
 pop_history = zeros(T_steps + 1)
@@ -108,7 +109,7 @@ pop_history[1] = sum(n)
 for t in 1:T_steps
     N = sum(n)
     A_dd = apply_density(spec, A, N; fec_rows=[1])
-    n = A_dd * n
+    global n = A_dd * n
     pop_history[t + 1] = sum(n)
 end
 

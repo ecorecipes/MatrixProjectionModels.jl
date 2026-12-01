@@ -3,6 +3,11 @@ Fecundity models as callable structs returning f(x).
 Based on mpmsim R package.
 """
 
+"""
+    AbstractFecundityModel
+
+Abstract supertype for parametric age-specific fecundity models.
+"""
 abstract type AbstractFecundityModel end
 
 """

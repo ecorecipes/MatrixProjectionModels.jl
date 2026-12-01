@@ -2,7 +2,8 @@
     rng = MersenneTwister(123)
 
     @testset "Archetype $arch" for arch in 1:4
-        mpm = rand_lefko_mpm(4, [0.0, 0.5, 2.0, 3.0]; archetype=arch, rng=MersenneTwister(42))
+        mpm = rand_lefko_mpm(4, [0.0, 0.5, 2.0, 3.0]; archetype=arch,
+                             rng=MersenneTwister(42))
         @test n_stages(mpm) == 4
         @test mpm.F[1, :] ≈ [0.0, 0.5, 2.0, 3.0]
         # Column sums of U should be <= 1 (survival probabilities)

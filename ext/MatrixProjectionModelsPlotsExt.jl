@@ -1,7 +1,7 @@
 module MatrixProjectionModelsPlotsExt
 
 import MatrixProjectionModels as MPM
-import Plots
+using Plots: Plots
 
 # Recipes for `MatrixProjectionModel` and `MPMSolution` are defined via
 # `RecipesBase.@recipe` in `MatrixProjectionModels/src/plotting.jl`, so

@@ -20,14 +20,14 @@ is turned into its projection matrix, and the problem, solution and solver.
 # ---------------------------------------------------------------------------
 
 function component_stage_names(model::MatrixProjectionModel, n::Int)
-    size(model.A) == (n, n) || throw(DimensionMismatch(
-        "model has size $(size(model.A)); expected ($n, $n)"))
+    size(model.A) == (n, n) ||
+        throw(DimensionMismatch("model has size $(size(model.A)); expected ($n, $n)"))
     return copy(model.stage_names)
 end
 
 function validate_component_model(model::MatrixProjectionModel, n::Int)
-    size(model.A) == (n, n) || throw(DimensionMismatch(
-        "model has size $(size(model.A)); expected ($n, $n)"))
+    return size(model.A) == (n, n) ||
+           throw(DimensionMismatch("model has size $(size(model.A)); expected ($n, $n)"))
 end
 
 # ---------------------------------------------------------------------------
@@ -45,15 +45,16 @@ struct PriorityAllocationPool{T<:Real}
     demands::Vector{T}
     labels::Vector{Symbol}
 
-    function PriorityAllocationPool(supply::T, demands::Vector{T}, labels::Vector{Symbol}) where {T<:Real}
-        length(demands) == length(labels) || throw(DimensionMismatch(
-            "demands and labels must have the same length"))
-        new{T}(supply, demands, labels)
+    function PriorityAllocationPool(supply::T, demands::Vector{T},
+                                    labels::Vector{Symbol}) where {T<:Real}
+        length(demands) == length(labels) ||
+            throw(DimensionMismatch("demands and labels must have the same length"))
+        return new{T}(supply, demands, labels)
     end
 end
 
 function PriorityAllocationPool(supply::Real, demands::AbstractVector{<:Real},
-        labels::AbstractVector{Symbol} = Symbol[])
+                                labels::AbstractVector{Symbol}=Symbol[])
     d = collect(float.(demands))
     T = isempty(d) ? typeof(float(supply)) : promote_type(typeof(float(supply)), eltype(d))
     lab = isempty(labels) ? [Symbol("slot_", i) for i in eachindex(d)] : collect(labels)
@@ -98,7 +99,8 @@ function allocation_stress(pool::PriorityAllocationPool{T}) where {T}
     stress = similar(allocations)
     for i in eachindex(allocations)
         demand = pool.demands[i]
-        stress[i] = demand > zero(T) ? max(zero(T), one(T) - allocations[i] / demand) : zero(T)
+        stress[i] = demand > zero(T) ? max(zero(T), one(T) - allocations[i] / demand) :
+                    zero(T)
     end
     return allocations, stress
 end
@@ -112,9 +114,9 @@ end
 
 Problem type for stateful, multi-component discrete matrix population systems.
 """
-struct CoupledMPMProblem{Sys, P, S, R, E, O}
+struct CoupledMPMProblem{Sys,P,S,R,E,O}
     system::Sys
-    tspan::Tuple{Int, Int}
+    tspan::Tuple{Int,Int}
     p::P
     substeps::S
     rules::R
@@ -126,45 +128,46 @@ end
 const StateDependentMPMProblem = CoupledMPMProblem
 const HybridMPMProblem = CoupledMPMProblem
 
-function CoupledMPMProblem(system::PopulationSystem, tspan::Tuple{Int, Int};
-        p = nothing,
-        substeps::AbstractVector = AbstractDailySubstep[],
-        rules::AbstractVector = AbstractTransitionRule[],
-        events::AbstractVector = AbstractScheduledEvent[],
-        observables::AbstractVector = Observable[],
-        normalize::Bool = false)
+function CoupledMPMProblem(system::PopulationSystem, tspan::Tuple{Int,Int};
+                           p=nothing,
+                           substeps::AbstractVector=AbstractDailySubstep[],
+                           rules::AbstractVector=AbstractTransitionRule[],
+                           events::AbstractVector=AbstractScheduledEvent[],
+                           observables::AbstractVector=Observable[],
+                           normalize::Bool=false)
     tspan[2] >= tspan[1] || throw(ArgumentError("tspan must satisfy tspan[2] >= tspan[1]"))
     _ensure_unique_names(substeps, "substep")
     _ensure_unique_names(rules, "rule")
     _ensure_unique_names(observables, "observable")
     _require_vector_carriers(system)
-    return CoupledMPMProblem(system, tspan, p, collect(substeps), collect(rules), collect(events), collect(observables), normalize)
+    return CoupledMPMProblem(system, tspan, p, collect(substeps), collect(rules),
+                             collect(events), collect(observables), normalize)
 end
 
 function remake(prob::CoupledMPMProblem;
-        system = prob.system,
-        tspan = prob.tspan,
-        p = prob.p,
-        substeps = prob.substeps,
-        rules = prob.rules,
-        events = prob.events,
-        observables = prob.observables,
-        normalize = prob.normalize)
-    CoupledMPMProblem(system, tspan;
-        p = p,
-        substeps = substeps,
-        rules = rules,
-        events = events,
-        observables = observables,
-        normalize = normalize)
+                system=prob.system,
+                tspan=prob.tspan,
+                p=prob.p,
+                substeps=prob.substeps,
+                rules=prob.rules,
+                events=prob.events,
+                observables=prob.observables,
+                normalize=prob.normalize)
+    return CoupledMPMProblem(system, tspan;
+                             p=p,
+                             substeps=substeps,
+                             rules=rules,
+                             events=events,
+                             observables=observables,
+                             normalize=normalize)
 end
 
 function Base.show(io::IO, prob::CoupledMPMProblem)
-    print(io,
-        "CoupledMPMProblem($(length(prob.system)) components, ",
-        "substeps=$(length(prob.substeps)), rules=$(length(prob.rules)), ",
-        "events=$(length(prob.events)), ",
-        "tspan=$(prob.tspan))")
+    return print(io,
+                 "CoupledMPMProblem($(length(prob.system)) components, ",
+                 "substeps=$(length(prob.substeps)), rules=$(length(prob.rules)), ",
+                 "events=$(length(prob.events)), ",
+                 "tspan=$(prob.tspan))")
 end
 
 """
@@ -174,15 +177,15 @@ Result of solving a `CoupledMPMProblem`. `component_matrices[name][step]` is the
 matrix used for a component at a step; the vectors are empty if the problem was solved with
 `save_matrices = false`.
 """
-struct CoupledMPMSolution{T, U, M, S, O, R} <: AbstractProjectionSolution
+struct CoupledMPMSolution{T,U,M,S,O,R} <: AbstractProjectionSolution
     t::Vector{Int}
     u::U
     component_names::Vector{Symbol}
     component_matrices::M
-    component_totals::Dict{Symbol, Vector{T}}
+    component_totals::Dict{Symbol,Vector{T}}
     substep_log::S
     observables::O
-    event_log::Vector{Tuple{Int, Symbol}}
+    event_log::Vector{Tuple{Int,Symbol}}
     rule_log::R
     retcode::Symbol
 end
@@ -193,16 +196,17 @@ const HybridMPMSolution = CoupledMPMSolution
 Base.getindex(sol::CoupledMPMSolution, name::Symbol) = sol.component_totals[name]
 
 function Base.show(io::IO, sol::CoupledMPMSolution)
-    print(io,
-        "CoupledMPMSolution($(length(sol.component_names)) components, ",
-        "$(length(sol.t)) time points, retcode=$(sol.retcode))")
+    return print(io,
+                 "CoupledMPMSolution($(length(sol.component_names)) components, ",
+                 "$(length(sol.t)) time points, retcode=$(sol.retcode))")
 end
 
 # ---------------------------------------------------------------------------
 # Solver helpers
 # ---------------------------------------------------------------------------
 
-function _materialize_component_matrix(comp::PopulationComponent, sys::PopulationSystem, day::Int, p)
+function _materialize_component_matrix(comp::PopulationComponent, sys::PopulationSystem,
+                                       day::Int, p)
     model = comp.model
     matrix = if model isa MatrixProjectionModel
         model.A
@@ -211,39 +215,41 @@ function _materialize_component_matrix(comp::PopulationComponent, sys::Populatio
     elseif applicable(model, sys, day, p)
         model(sys, day, p)
     else
-        throw(ArgumentError(
-            "component model $(typeof(model)) is neither a matrix nor callable as (system, day, p)"))
+        throw(ArgumentError("component model $(typeof(model)) is neither a matrix nor callable as (system, day, p)"))
     end
 
-    matrix isa MatrixProjectionModel && return _materialize_component_matrix(
-        PopulationComponent(matrix, comp.population;
-            stage_names = comp.stage_names,
-            species = comp.species,
-            type = comp.type,
-            patch = comp.patch),
-        sys,
-        day,
-        p)
+    matrix isa MatrixProjectionModel &&
+        return _materialize_component_matrix(PopulationComponent(matrix, comp.population;
+                                                                 stage_names=comp.stage_names,
+                                                                 species=comp.species,
+                                                                 type=comp.type,
+                                                                 patch=comp.patch),
+                                             sys,
+                                             day,
+                                             p)
 
-    matrix isa AbstractMatrix || throw(ArgumentError(
-        "component model must materialize to an AbstractMatrix or MatrixProjectionModel, got $(typeof(matrix))"))
+    matrix isa AbstractMatrix ||
+        throw(ArgumentError("component model must materialize to an AbstractMatrix or MatrixProjectionModel, got $(typeof(matrix))"))
 
     n = length(comp.population)
-    size(matrix) == (n, n) || throw(DimensionMismatch(
-        "component matrix has size $(size(matrix)); expected ($n, $n)"))
+    size(matrix) == (n, n) ||
+        throw(DimensionMismatch("component matrix has size $(size(matrix)); expected ($n, $n)"))
     return matrix
 end
 
 # One time step of a coupled matrix problem, on the shared engine.
-_advance_one_day!(sys::PopulationSystem, day::Int, p, events, substeps, rules; kwargs...) =
-    advance_coupled!(_materialize_component_matrix, sys, day, p, events, substeps, rules; kwargs...)
+function _advance_one_day!(sys::PopulationSystem, day::Int, p, events, substeps, rules;
+                           kwargs...)
+    return advance_coupled!(_materialize_component_matrix, sys, day, p, events, substeps,
+                            rules; kwargs...)
+end
 
 # ---------------------------------------------------------------------------
 # Solve dispatch
 # ---------------------------------------------------------------------------
 
 function CommonSolve.solve(prob::CoupledMPMProblem, ::EigenAnalysis; kwargs...)
-    throw(ArgumentError("EigenAnalysis is not defined for CoupledMPMProblem"))
+    return throw(ArgumentError("EigenAnalysis is not defined for CoupledMPMProblem"))
 end
 
 """
@@ -259,11 +265,14 @@ Keeping the matrices costs one dense matrix per component and time step. With
 each component. Use it for long runs, or for components with many stages, when only the
 trajectory is wanted.
 """
-function CommonSolve.solve(prob::CoupledMPMProblem, ::DirectIteration = DirectIteration();
-        save_matrices::Bool = true, kwargs...)
+function CommonSolve.solve(prob::CoupledMPMProblem, ::DirectIteration=DirectIteration();
+                           save_matrices::Bool=true, kwargs...)
     r = solve_coupled(_materialize_component_matrix, prob.system, prob.tspan, prob.p,
-        prob.substeps, prob.rules, prob.events, prob.observables, prob.normalize;
-        save_matrices = save_matrices)
-    return CoupledMPMSolution(r.t, r.u, r.component_names, r.component_matrices, r.component_totals,
-        r.substep_log, r.observables, r.event_log, r.rule_log, r.retcode)
+                      prob.substeps, prob.rules, prob.events, prob.observables,
+                      prob.normalize;
+                      save_matrices=save_matrices)
+    return CoupledMPMSolution(r.t, r.u, r.component_names, r.component_matrices,
+                              r.component_totals,
+                              r.substep_log, r.observables, r.event_log, r.rule_log,
+                              r.retcode)
 end

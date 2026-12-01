@@ -153,9 +153,9 @@ spec = DensityVitalRateSpec(
 ```
 """
 struct DensityVitalRateSpec{S<:AbstractDensityResponse,
-                           G<:AbstractDensityResponse,
-                           F<:AbstractDensityResponse,
-                           R<:AbstractDensityResponse}
+                            G<:AbstractDensityResponse,
+                            F<:AbstractDensityResponse,
+                            R<:AbstractDensityResponse}
     survival::S
     growth::G
     fecundity::F
@@ -164,12 +164,12 @@ struct DensityVitalRateSpec{S<:AbstractDensityResponse,
 end
 
 function DensityVitalRateSpec(;
-        survival::AbstractDensityResponse = ConstantDensity(),
-        growth::AbstractDensityResponse = ConstantDensity(),
-        fecundity::AbstractDensityResponse = ConstantDensity(),
-        recruitment::AbstractDensityResponse = ConstantDensity(),
-        time_delay::Int = 1)
-    DensityVitalRateSpec(survival, growth, fecundity, recruitment, time_delay)
+                              survival::AbstractDensityResponse=ConstantDensity(),
+                              growth::AbstractDensityResponse=ConstantDensity(),
+                              fecundity::AbstractDensityResponse=ConstantDensity(),
+                              recruitment::AbstractDensityResponse=ConstantDensity(),
+                              time_delay::Int=1)
+    return DensityVitalRateSpec(survival, growth, fecundity, recruitment, time_delay)
 end
 
 """

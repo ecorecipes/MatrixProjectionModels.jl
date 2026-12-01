@@ -1,15 +1,15 @@
 module MatrixProjectionModelsCompadreExt
 
 import MatrixProjectionModels as MPM
-import CSV
-import DataFrames
+using CSV: CSV
+using DataFrames: DataFrames
 using DataFrames: DataFrame, nrow, ncol, names, eachrow, select, Not, groupby
-import Downloads
-import JLD2
+using Downloads: Downloads
+using JLD2: JLD2
 using LinearAlgebra: I, det
-import RData
+using RData: RData
 using Statistics: mean, std, median
-import TOML
+using TOML: TOML
 
 include("CompadreExt/types.jl")
 include("CompadreExt/accessors.jl")

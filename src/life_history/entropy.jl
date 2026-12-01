@@ -26,7 +26,8 @@ end
 
 Keyfitz's entropy calculated from age-specific survivorship derived from U.
 """
-function entropy_k_age(matU::AbstractMatrix; start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
+function entropy_k_age(matU::AbstractMatrix; start::Int=1, xmax::Int=1000,
+                       lx_crit::Real=0.01)
     lx = mpm_to_lx(matU; start=start, xmax=xmax, lx_crit=lx_crit)
     return entropy_k(lx)
 end

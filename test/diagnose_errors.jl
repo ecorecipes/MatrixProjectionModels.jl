@@ -39,8 +39,8 @@ function load_db(db_name)
     if isfile(jld2_path)
         @info "Loading $db_name from JLD2 cache"
         return jldopen(jld2_path, "r") do f
-            (species=f["species"], dims=f["dims"], lambda_R=f["lambda_R"],
-             A=f["A"], U=f["U"], F=f["F"], C=f["C"])
+            return (species=f["species"], dims=f["dims"], lambda_R=f["lambda_R"],
+                    A=f["A"], U=f["U"], F=f["F"], C=f["C"])
         end
     end
 
@@ -49,7 +49,8 @@ function load_db(db_name)
     d = RData.load(rds_path)
     species = String.(d["species"])
     dims = Int.(d["dim"])
-    lambda_R = Float64[ismissing(x) || (x isa Number && isnan(x)) ? NaN : Float64(x) for x in d["lambda"]]
+    lambda_R = Float64[ismissing(x) || (x isa Number && isnan(x)) ? NaN : Float64(x)
+                       for x in d["lambda"]]
     n = length(species)
 
     A = Matrix{Float64}[]
@@ -128,7 +129,8 @@ function diagnose(db_name)
         !isfinite(jl_lam_ufc) && continue
 
         rel_err_ufc = abs(jl_lam_ufc - r_lam) / max(abs(r_lam), 1e-10)
-        rel_err_A = isfinite(jl_lam_A) ? abs(jl_lam_A - r_lam) / max(abs(r_lam), 1e-10) : NaN
+        rel_err_A = isfinite(jl_lam_A) ? abs(jl_lam_A - r_lam) / max(abs(r_lam), 1e-10) :
+                    NaN
 
         push!(errors_from_A, isfinite(rel_err_A) ? rel_err_A : NaN)
         push!(errors_from_UFC, rel_err_ufc)
@@ -182,7 +184,8 @@ function diagnose(db_name)
     if !isempty(cat_A_mismatch)
         println("\n--- Examples: A ≠ U+F+C (first 10) ---")
         for idx in cat_A_mismatch[1:min(10, length(cat_A_mismatch))]
-            Ai = db.A[idx]; UFC = db.U[idx] .+ db.F[idx] .+ db.C[idx]
+            Ai = db.A[idx]
+            UFC = db.U[idx] .+ db.F[idx] .+ db.C[idx]
             diff = maximum(abs.(Ai .- UFC))
             r_lam = db.lambda_R[idx]
             jl_A = maximum(real.(eigen(Ai).values))

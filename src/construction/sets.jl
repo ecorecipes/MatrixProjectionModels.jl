@@ -3,16 +3,6 @@ Batch generation of MPM sets.
 Based on mpmsim::rand_leslie_set and mpmsim::rand_lefko_set.
 """
 
-"""
-    rand_leslie_set(n::Int; mortality_model, fecundity_model,
-                    mortality_params_dist=nothing, fecundity_params_dist=nothing,
-                    n_stages=nothing, truncate=0.01, rng=Random.default_rng())
-
-Generate a set of n random Leslie MPMs by sampling parameters from distributions.
-
-If no parameter distributions are provided, generates n identical MPMs from
-the given mortality and fecundity models.
-"""
 _sample_param(rng::AbstractRNG, value) = value
 _sample_param(rng::AbstractRNG, dist::Distribution) = rand(rng, dist)
 
@@ -33,11 +23,21 @@ function _resample_model(model, params_dist, rng::AbstractRNG)
                 throw(ArgumentError("scalar/distribution parameter specifications are only supported for single-parameter models"))
             params_dist
         end
-        _sample_param(rng, source)
+        return _sample_param(rng, source)
     end
     return typeof(model)(values...)
 end
 
+"""
+    rand_leslie_set(n::Int; mortality_model, fecundity_model,
+                    mortality_params_dist=nothing, fecundity_params_dist=nothing,
+                    n_stages=nothing, truncate=0.01, rng=Random.default_rng())
+
+Generate a set of n random Leslie MPMs by sampling parameters from distributions.
+
+If no parameter distributions are provided, generates n identical MPMs from
+the given mortality and fecundity models.
+"""
 function rand_leslie_set(n::Int;
                          mortality_model::AbstractMortalityModel,
                          fecundity_model::AbstractFecundityModel,

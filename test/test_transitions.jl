@@ -1,12 +1,11 @@
 @testset "Sparse transition constructors" begin
-
     @testset "A-only construction" begin
         mpm = MatrixProjectionModel([:seed, :small, :large],
-            (:seed => :small) => 0.2,
-            (:small => :large) => 0.4,
-            (:small => :small) => 0.3,
-            (:large => :large) => 0.7,
-            (:large => :seed) => 5.0)
+                                    (:seed => :small) => 0.2,
+                                    (:small => :large) => 0.4,
+                                    (:small => :small) => 0.3,
+                                    (:large => :large) => 0.7,
+                                    (:large => :seed) => 5.0)
 
         @test size(mpm) == (3, 3)
         @test mpm.stage_names == [:seed, :small, :large]
@@ -24,9 +23,10 @@
 
     @testset "U/F/C decomposition" begin
         mpm = MatrixProjectionModel([:seed, :small, :large];
-            U = [(:seed => :small) => 0.2, (:small => :large) => 0.4,
-                 (:small => :small) => 0.3, (:large => :large) => 0.7],
-            F = [(:large => :seed) => 5.0, (:small => :seed) => 1.0])
+                                    U=[(:seed => :small) => 0.2, (:small => :large) => 0.4,
+                                       (:small => :small) => 0.3,
+                                       (:large => :large) => 0.7],
+                                    F=[(:large => :seed) => 5.0, (:small => :seed) => 1.0])
 
         @test size(mpm) == (3, 3)
         @test mpm.stage_names == [:seed, :small, :large]
@@ -49,26 +49,26 @@
     @testset "Stage names preserved" begin
         names = [:juvenile, :subadult, :adult]
         mpm = MatrixProjectionModel(names,
-            (:juvenile => :subadult) => 0.5,
-            (:adult => :juvenile) => 3.0)
+                                    (:juvenile => :subadult) => 0.5,
+                                    (:adult => :juvenile) => 3.0)
         @test mpm.stage_names == names
         @test n_stages(mpm) == 3
     end
 
     @testset "Multiple entries to same cell sum" begin
         mpm = MatrixProjectionModel([:a, :b],
-            (:a => :b) => 0.3,
-            (:a => :b) => 0.2)
+                                    (:a => :b) => 0.3,
+                                    (:a => :b) => 0.2)
         @test mpm.A[2, 1] ≈ 0.5  # 0.3 + 0.2
     end
 
     @testset "Unknown stage name throws" begin
         @test_throws ArgumentError MatrixProjectionModel([:a, :b],
-            (:a => :c) => 0.5)
+                                                         (:a => :c) => 0.5)
         @test_throws ArgumentError MatrixProjectionModel([:a, :b],
-            (:c => :a) => 0.5)
+                                                         (:c => :a) => 0.5)
         @test_throws ArgumentError MatrixProjectionModel([:a, :b];
-            U = [(:a => :c) => 0.5])
+                                                         U=[(:a => :c) => 0.5])
     end
 
     @testset "Empty transitions produce zero matrix" begin
@@ -83,16 +83,16 @@
     @testset "Type promotion" begin
         # Int values should be promoted to Float64
         mpm = MatrixProjectionModel([:a, :b],
-            (:a => :b) => 1,
-            (:b => :a) => 2)
+                                    (:a => :b) => 1,
+                                    (:b => :a) => 2)
         @test eltype(mpm) == Float64
         @test mpm.A[2, 1] ≈ 1.0
         @test mpm.A[1, 2] ≈ 2.0
 
         # Mixed Int and Float64
         mpm2 = MatrixProjectionModel([:a, :b];
-            U = [(:a => :b) => 1],
-            F = [(:b => :a) => 2.5])
+                                     U=[(:a => :b) => 1],
+                                     F=[(:b => :a) => 2.5])
         @test eltype(mpm2) == Float64
     end
 
@@ -102,15 +102,15 @@
              0.2 0.3 0.0;
              0.0 0.4 0.7]
         mpm_manual = MatrixProjectionModel(A;
-            stage_names=[:seed, :small, :large])
+                                           stage_names=[:seed, :small, :large])
 
         # Build via sparse transitions
         mpm_sparse = MatrixProjectionModel([:seed, :small, :large],
-            (:seed => :small) => 0.2,
-            (:small => :large) => 0.4,
-            (:small => :small) => 0.3,
-            (:large => :large) => 0.7,
-            (:large => :seed) => 5.0)
+                                           (:seed => :small) => 0.2,
+                                           (:small => :large) => 0.4,
+                                           (:small => :small) => 0.3,
+                                           (:large => :large) => 0.7,
+                                           (:large => :seed) => 5.0)
 
         @test mpm_sparse.A ≈ mpm_manual.A
         @test lambda(mpm_sparse) ≈ lambda(mpm_manual)
@@ -122,16 +122,15 @@
         mpm_leslie = make_leslie_mpm(survival, fecundity)
 
         mpm_sparse = MatrixProjectionModel([:age_1, :age_2, :age_3];
-            U = [(:age_1 => :age_2) => 0.8,
-                 (:age_2 => :age_3) => 0.9],
-            F = [(:age_1 => :age_1) => 0.0,
-                 (:age_2 => :age_1) => 1.5,
-                 (:age_3 => :age_1) => 3.0])
+                                           U=[(:age_1 => :age_2) => 0.8,
+                                              (:age_2 => :age_3) => 0.9],
+                                           F=[(:age_1 => :age_1) => 0.0,
+                                              (:age_2 => :age_1) => 1.5,
+                                              (:age_3 => :age_1) => 3.0])
 
         @test mpm_sparse.A ≈ mpm_leslie.A
         @test mpm_sparse.U ≈ mpm_leslie.U
         @test mpm_sparse.F ≈ mpm_leslie.F
         @test lambda(mpm_sparse) ≈ lambda(mpm_leslie)
     end
-
 end

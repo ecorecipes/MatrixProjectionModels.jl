@@ -124,7 +124,7 @@ function Base.show(io::IO, cdb::CompadreDB)
     n = nrow(cdb)
     db_label = uppercase(string(getfield(cdb, :db_type)))
     ver = getfield(cdb, :version)
-    print(io, "CompadreDB($db_label v$ver, $n matrices, $(ncol(cdb)) columns)")
+    return print(io, "CompadreDB($db_label v$ver, $n matrices, $(ncol(cdb)) columns)")
 end
 
 # Stage class parsing / serialization helpers

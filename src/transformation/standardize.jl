@@ -54,7 +54,8 @@ function mpm_rearrange(matU::AbstractMatrix, matF::AbstractMatrix;
                        matC::Union{Nothing,AbstractMatrix}=nothing)
     n = size(matU, 1)
     length(new_order) == n || throw(ArgumentError("new_order must have length $n"))
-    sort(new_order) == 1:n || throw(ArgumentError("new_order must be a permutation of 1:$n"))
+    sort(new_order) == 1:n ||
+        throw(ArgumentError("new_order must be a permutation of 1:$n"))
 
     C = matC === nothing ? zeros(n, n) : matC
 

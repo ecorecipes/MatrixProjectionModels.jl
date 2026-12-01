@@ -20,7 +20,7 @@ end
 Validate that start index is within matrix dimensions.
 """
 function _validate_start(start::Int, n::Int)
-    1 <= start <= n || throw(ArgumentError("start=$start must be between 1 and $n"))
+    return 1 <= start <= n || throw(ArgumentError("start=$start must be between 1 and $n"))
 end
 
 """

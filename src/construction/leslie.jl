@@ -34,7 +34,7 @@ function make_leslie_mpm(survival::AbstractVector{<:Real},
     F[1, :] .= fecundity
 
     # Survival on sub-diagonal
-    for i in 1:min(ns, n-1)
+    for i in 1:min(ns, n - 1)
         U[i+1, i] = survival[i]
     end
 
@@ -63,7 +63,7 @@ function make_leslie_mpm(mortality_model::AbstractMortalityModel,
     n = n_stages !== nothing ? n_stages : length(surv.x)
     n = min(n, length(surv.x))
 
-    survival = surv.px[1:n-1]
+    survival = surv.px[1:(n - 1)]
     fecundity = fec.fx[1:n]
 
     return make_leslie_mpm(survival, fecundity)

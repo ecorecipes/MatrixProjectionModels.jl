@@ -142,5 +142,4 @@
         sol = solve(MPMProblem(lm, [1.0, 0.0], (0, 3)), DirectIteration())
         @test all(isfinite, sol.lambdas)
     end
-
 end

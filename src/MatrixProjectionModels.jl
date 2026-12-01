@@ -2,6 +2,7 @@ module MatrixProjectionModels
 
 using CommonSolve
 using Distributions
+using JLD2: JLD2
 using LinearAlgebra
 using StructuredPopulationCore
 using Random
@@ -10,39 +11,51 @@ using SciMLBase
 using Statistics
 
 # Resilience operators: `linearise` is ResilienceCore's function, extended in resilience.jl.
-import ResilienceCore
+using ResilienceCore: ResilienceCore
 using ResilienceCore: linearise
 
 # EcologicalInterfaces adapter verbs: extended in ecological_interfaces.jl.
-import EcologicalInterfaces
+using EcologicalInterfaces: EcologicalInterfaces
 
 # Functions shared across the stack are extended here rather than redefined, so that their
 # names stay usable when several packages are loaded together: two verbs belong to
 # StructuredPopulationCore, `remake` to SciMLBase.
 import StructuredPopulationCore: demographic_ensemble, to_discrete_problem, set_state!
+import StructuredPopulationCore: net_repro_rate, period, periodic_monodromy, project,
+                                 stochastic_growth_rate, quasi_extinction, ltre, ltre_random
+import StructuredPopulationCore: first_step_amplification, attenuation_envelope,
+                                 first_step_attenuation, max_attenuation, upper_inertia,
+                                 lower_inertia,
+                                 case_attenuation, case_inertia, transient_summary
+import StructuredPopulationCore: _periodic_phase_sensitivity, _periodic_phase_elasticity,
+                                 _demographic_effective_size
 import SciMLBase: remake
 
 # The coupled-system data layer is shared with PhysiologicallyBasedDemographicModels.jl. Its
 # types and functions live in StructuredPopulationCore, which does not export them: they are
 # imported here, extended where matrix models need it, and exported below.
 import StructuredPopulationCore: AbstractStateVariable, AbstractInteractionRule,
-    AbstractScheduledEvent
+                                 AbstractScheduledEvent
 import StructuredPopulationCore: PopulationComponent, PopulationSystem, Observable
 import StructuredPopulationCore: PulseRelease, SingleDayRelease, SprayEvent
 import StructuredPopulationCore: TransferRule, ReproductionRule, MortalityRule, CustomRule
 import StructuredPopulationCore: get_state, has_state, total_population, component_total,
-    component_totals, by_species, by_type, by_patch, inject!, remove_fraction!, apply_event!
+                                 component_totals, by_species, by_type, by_patch, inject!,
+                                 remove_fraction!, apply_event!
 import StructuredPopulationCore: n_stages, allocate, supply_demand_index
 import StructuredPopulationCore: component_stage_names, validate_component_model
 import StructuredPopulationCore: _validate_fraction, _validate_nonnegative, _validate_stage
 # The engine that steps a coupled system is shared with IntegralProjectionModels.jl and also
 # lives in StructuredPopulationCore, unexported; its public names are exported below.
 import StructuredPopulationCore: AbstractDailySubstep, apply_substep!, StateUpdateSubstep,
-    CustomSubstep, StageFlux, StageTransfer, RuleEffect, AbstractTransitionRule, apply_rule,
-    CustomEvent, advance_coupled!, solve_coupled
-import StructuredPopulationCore: _substep_name, _rule_name, _event_name, _normalize_rule_effect,
-    _snapshot, _apply_rule_effects!, _normalize_components!, _copy_component, _copy_system,
-    _require_vector_carriers, _ensure_unique_names
+                                 CustomSubstep, StageFlux, StageTransfer, RuleEffect,
+                                 AbstractTransitionRule, apply_rule,
+                                 CustomEvent, advance_coupled!, solve_coupled
+import StructuredPopulationCore: _substep_name, _rule_name, _event_name,
+                                 _normalize_rule_effect,
+                                 _snapshot, _apply_rule_effects!, _normalize_components!,
+                                 _copy_component, _copy_system,
+                                 _require_vector_carriers, _ensure_unique_names
 
 # --- Layer 1: Utility functions ---
 include("utils.jl")
@@ -56,7 +69,8 @@ export AbstractMPMStructure, LeslieMPM, LefkovitchMPM
 # Re-export shared types from StructuredPopulationCore
 export AbstractProjectionStructure
 export AbstractDensityDependence, DensityIndependent, DensityDependent
-export AbstractStochasticity, Deterministic, StochasticKernelResampled, StochasticParameterResampled
+export AbstractStochasticity, Deterministic, StochasticKernelResampled,
+       StochasticParameterResampled
 export Demographic
 export DirectIteration, EigenAnalysis
 
@@ -66,7 +80,11 @@ export MPMProblem, remake
 
 include("solve.jl")
 using CommonSolve: solve
-export solve, MPMSolution, demographic_ensemble
+export solve, MPMSolution, demographic_ensemble, project, stoch_lambda
+
+# --- Layer 3b: Periodic MPM ---
+include("periodic.jl")
+export PeriodicMPM, period, periodic_monodromy
 
 # --- Layer 4: Coupled/stateful discrete systems ---
 include("coupled.jl")
@@ -97,6 +115,12 @@ export lambda, stable_distribution, reproductive_value
 export sensitivity, elasticity, damping_ratio
 export stochastic_growth_rate, mean_kernel, mean_matrix
 export area_under_curve
+# Re-export transient attenuation and inertia (Stott et al. 2011)
+export first_step_amplification, attenuation_envelope
+export first_step_attenuation, max_attenuation
+export upper_inertia, lower_inertia
+export case_attenuation, case_inertia
+export transient_summary
 # Re-export LTRE analysis
 export LTREResult, StochasticLTREResult, SNALTREResult
 export ExactLTREResult, RandomLTREResult

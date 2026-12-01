@@ -3,6 +3,11 @@ Mortality models as callable structs returning hazard rate h(x).
 Based on mpmsim R package.
 """
 
+"""
+    AbstractMortalityModel
+
+Abstract supertype for parametric age-specific mortality hazard models.
+"""
 abstract type AbstractMortalityModel end
 
 """
@@ -118,7 +123,7 @@ function model_survival(model::AbstractMortalityModel;
     n = length(x)
     px = zeros(n)
     qx = zeros(n)
-    for i in 1:(n-1)
+    for i in 1:(n - 1)
         px[i] = lx[i] > 0 ? lx[i+1] / lx[i] : 0.0
         qx[i] = 1.0 - px[i]
     end

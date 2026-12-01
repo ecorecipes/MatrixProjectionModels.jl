@@ -94,7 +94,8 @@ function _matrix_to_flat_string(M::AbstractMatrix)
     nr, nc = size(M)
     row_strs = Vector{String}(undef, nr)
     for i in 1:nr
-        row_strs[i] = join([isnan(M[i, j]) ? "NaN" : string(Float64(M[i, j])) for j in 1:nc], " ")
+        row_strs[i] = join([isnan(M[i, j]) ? "NaN" : string(Float64(M[i, j])) for j in 1:nc],
+                           " ")
     end
     return "[" * join(row_strs, "; ") * "]"
 end
@@ -103,7 +104,7 @@ function _flat_string_to_matrix(s::AbstractString)
     str = strip(String(s))
     isempty(str) && return zeros(Float64, 0, 0)
     if startswith(str, "[") && endswith(str, "]")
-        str = strip(str[2:end-1])
+        str = strip(str[2:(end - 1)])
     end
     isempty(str) && return zeros(Float64, 0, 0)
     row_parts = split(str, ';')
@@ -111,7 +112,9 @@ function _flat_string_to_matrix(s::AbstractString)
     for rp in row_parts
         toks = split(strip(rp))
         isempty(toks) && continue
-        push!(rows, [tok == "NaN" || tok == "NA" || tok == "missing" ? NaN : parse(Float64, tok) for tok in toks])
+        push!(rows,
+              [tok == "NaN" || tok == "NA" || tok == "missing" ? NaN : parse(Float64, tok)
+               for tok in toks])
     end
     nr = length(rows)
     nc = isempty(rows) ? 0 : length(rows[1])
@@ -168,9 +171,9 @@ function MPM.cdb_flatten(cdb::CompadreDB)
     matU_s = Vector{String}(undef, n)
     matF_s = Vector{String}(undef, n)
     matC_s = Vector{String}(undef, n)
-    org_s  = Vector{String}(undef, n)
+    org_s = Vector{String}(undef, n)
     auth_s = Vector{String}(undef, n)
-    num_s  = Vector{String}(undef, n)
+    num_s = Vector{String}(undef, n)
 
     for i in 1:n
         cm = mats[i]
@@ -201,7 +204,9 @@ function _collapse_stage_classes(stages::Vector{MPM.StageClass},
     out = Vector{MPM.StageClass}(undef, length(collapse))
     for (k, grp) in enumerate(collapse)
         first_s = stages[grp[1]]
-        author = join([stages[i].author for i in grp if i <= length(stages) && !isempty(stages[i].author)], "+")
+        author = join([stages[i].author
+                       for i in grp if i <= length(stages) && !isempty(stages[i].author)],
+                      "+")
         out[k] = MPM.StageClass(first_s.organized, isempty(author) ? "stage_$k" : author, k)
     end
     return out

@@ -1,4 +1,4 @@
-import ResilienceCore
+using ResilienceCore: ResilienceCore
 using StructuredPopulationCore: DensityDependent
 
 @testset "linearise: resilience operators" begin
@@ -12,6 +12,8 @@ using StructuredPopulationCore: DensityDependent
     @test ResilienceCore.resilience(linearise(prob)) ≈ log(damping_ratio(A))
     @test ResilienceCore.growth_rate(linearise(MPMProblem(A, ones(3), (0, 10)))) ≈ lambda(A)
     # no single projection matrix: density dependence, stochasticity
-    @test_throws ArgumentError linearise(MPMProblem(DensityDependent(), (n, t, p) -> A, ones(3), (0, 10)))
-    @test_throws ArgumentError linearise(MPMProblem([m, MatrixProjectionModel(0.9A)], ones(3), (0, 10)))
+    @test_throws ArgumentError linearise(MPMProblem(DensityDependent(), (n, t, p) -> A,
+                                                    ones(3), (0, 10)))
+    @test_throws ArgumentError linearise(MPMProblem([m, MatrixProjectionModel(0.9A)],
+                                                    ones(3), (0, 10)))
 end

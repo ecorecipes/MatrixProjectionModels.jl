@@ -22,10 +22,16 @@ end
 Return `true` if the MPM (or a `BitVector` across a `CompadreDB`) has at least
 one propagule stage (`PropaguleStage`).
 """
-MPM.mpm_has_prop(stages::AbstractVector{MPM.StageClass}) = any(s -> s.organized == MPM.PropaguleStage, stages)
+function MPM.mpm_has_prop(stages::AbstractVector{MPM.StageClass})
+    return any(s -> s.organized == MPM.PropaguleStage, stages)
+end
 MPM.mpm_has_prop(cm::CompadreMat) = any(==(MPM.PropaguleStage), _effective_stage_types(cm))
-MPM.mpm_has_prop(mpm::MPM.MatrixProjectionModel) = any(==(MPM.PropaguleStage), _effective_stage_types(mpm))
-MPM.mpm_has_prop(cdb::CompadreDB) = BitVector(MPM.mpm_has_prop(_as_compadre_mat(m)) for m in cdb.data.mat)
+function MPM.mpm_has_prop(mpm::MPM.MatrixProjectionModel)
+    return any(==(MPM.PropaguleStage), _effective_stage_types(mpm))
+end
+function MPM.mpm_has_prop(cdb::CompadreDB)
+    return BitVector(MPM.mpm_has_prop(_as_compadre_mat(m)) for m in cdb.data.mat)
+end
 
 """
     mpm_has_active(x)
@@ -33,10 +39,16 @@ MPM.mpm_has_prop(cdb::CompadreDB) = BitVector(MPM.mpm_has_prop(_as_compadre_mat(
 Return `true` if the MPM (or a `BitVector` across a `CompadreDB`) has at least
 one active stage (`ActiveStage`).
 """
-MPM.mpm_has_active(stages::AbstractVector{MPM.StageClass}) = any(s -> s.organized == MPM.ActiveStage, stages)
+function MPM.mpm_has_active(stages::AbstractVector{MPM.StageClass})
+    return any(s -> s.organized == MPM.ActiveStage, stages)
+end
 MPM.mpm_has_active(cm::CompadreMat) = any(==(MPM.ActiveStage), _effective_stage_types(cm))
-MPM.mpm_has_active(mpm::MPM.MatrixProjectionModel) = any(==(MPM.ActiveStage), _effective_stage_types(mpm))
-MPM.mpm_has_active(cdb::CompadreDB) = BitVector(MPM.mpm_has_active(_as_compadre_mat(m)) for m in cdb.data.mat)
+function MPM.mpm_has_active(mpm::MPM.MatrixProjectionModel)
+    return any(==(MPM.ActiveStage), _effective_stage_types(mpm))
+end
+function MPM.mpm_has_active(cdb::CompadreDB)
+    return BitVector(MPM.mpm_has_active(_as_compadre_mat(m)) for m in cdb.data.mat)
+end
 
 """
     mpm_has_dorm(x)
@@ -44,10 +56,16 @@ MPM.mpm_has_active(cdb::CompadreDB) = BitVector(MPM.mpm_has_active(_as_compadre_
 Return `true` if the MPM (or a `BitVector` across a `CompadreDB`) has at least
 one dormant stage (`DormantStage`).
 """
-MPM.mpm_has_dorm(stages::AbstractVector{MPM.StageClass}) = any(s -> s.organized == MPM.DormantStage, stages)
+function MPM.mpm_has_dorm(stages::AbstractVector{MPM.StageClass})
+    return any(s -> s.organized == MPM.DormantStage, stages)
+end
 MPM.mpm_has_dorm(cm::CompadreMat) = any(==(MPM.DormantStage), _effective_stage_types(cm))
-MPM.mpm_has_dorm(mpm::MPM.MatrixProjectionModel) = any(==(MPM.DormantStage), _effective_stage_types(mpm))
-MPM.mpm_has_dorm(cdb::CompadreDB) = BitVector(MPM.mpm_has_dorm(_as_compadre_mat(m)) for m in cdb.data.mat)
+function MPM.mpm_has_dorm(mpm::MPM.MatrixProjectionModel)
+    return any(==(MPM.DormantStage), _effective_stage_types(mpm))
+end
+function MPM.mpm_has_dorm(cdb::CompadreDB)
+    return BitVector(MPM.mpm_has_dorm(_as_compadre_mat(m)) for m in cdb.data.mat)
+end
 
 """
     mpm_first_active(x)
@@ -71,5 +89,6 @@ function MPM.mpm_first_active(mpm::MPM.MatrixProjectionModel)
 end
 
 function MPM.mpm_first_active(cdb::CompadreDB)
-    return Union{Int,Missing}[MPM.mpm_first_active(_as_compadre_mat(m)) for m in cdb.data.mat]
+    return Union{Int,Missing}[MPM.mpm_first_active(_as_compadre_mat(m))
+                              for m in cdb.data.mat]
 end

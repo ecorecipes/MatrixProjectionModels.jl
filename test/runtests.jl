@@ -28,4 +28,5 @@ using Statistics
     include("test_resilience.jl")
     include("test_ecological_interfaces.jl")
     include("test_compadre_ext.jl")
+    include("test_b5_features.jl")
 end

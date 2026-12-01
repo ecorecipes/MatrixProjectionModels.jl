@@ -28,7 +28,8 @@ function rand_lefko_mpm(n_stages::Int, fecundity::AbstractVector{<:Real};
                         archetype::Int=1,
                         rng::AbstractRNG=Random.default_rng())
     1 <= archetype <= 4 || throw(ArgumentError("archetype must be 1-4"))
-    length(fecundity) == n_stages || throw(ArgumentError("fecundity must have length n_stages"))
+    length(fecundity) == n_stages ||
+        throw(ArgumentError("fecundity must have length n_stages"))
     n_stages >= 2 || throw(ArgumentError("n_stages must be >= 2"))
 
     T = Float64
@@ -99,5 +100,5 @@ end
 Convenience: uniform fecundity across all stages.
 """
 function rand_lefko_mpm(n_stages::Int, fecundity::Real; kwargs...)
-    rand_lefko_mpm(n_stages, fill(Float64(fecundity), n_stages); kwargs...)
+    return rand_lefko_mpm(n_stages, fill(Float64(fecundity), n_stages); kwargs...)
 end

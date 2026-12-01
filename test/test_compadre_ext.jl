@@ -17,11 +17,9 @@ using RData
           0.0 0.0 0.0]
     C1 = zeros(3, 3)
     A1 = U1 .+ F1 .+ C1
-    sc1 = [
-        StageClass(PropaguleStage, "seed", 1),
-        StageClass(ActiveStage, "sapling", 2),
-        StageClass(ActiveStage, "adult", 3),
-    ]
+    sc1 = [StageClass(PropaguleStage, "seed", 1),
+           StageClass(ActiveStage, "sapling", 2),
+           StageClass(ActiveStage, "adult", 3)]
 
     # 2. Tree replicate 2 (same species/pop, slightly higher survival)
     U2 = [0.25 0.0 0.0;
@@ -45,11 +43,9 @@ using RData
           0.0 0.1 0.2;
           0.0 0.0 0.0]
     A3 = U3 .+ F3 .+ C3
-    sc3 = [
-        StageClass(DormantStage, "dormant", 1),
-        StageClass(ActiveStage, "vegetative", 2),
-        StageClass(ActiveStage, "flowering", 3),
-    ]
+    sc3 = [StageClass(DormantStage, "dormant", 1),
+           StageClass(ActiveStage, "vegetative", 2),
+           StageClass(ActiveStage, "flowering", 3)]
 
     # 4. Problematic entry (NaN in F, survival >= 1 in col 2, A != U+F+C)
     U4 = [0.5 0.6 0.0;
@@ -62,19 +58,16 @@ using RData
     A4 = [0.5 0.6 1.5;
           0.3 0.5 0.0;
           0.0 0.0 0.4]
-    sc4 = [
-        StageClass(ActiveStage, "small", 1),
-        StageClass(ActiveStage, "medium", 2),
-        StageClass(ActiveStage, "large", 3),
-    ]
+    sc4 = [StageClass(ActiveStage, "small", 1),
+           StageClass(ActiveStage, "medium", 2),
+           StageClass(ActiveStage, "large", 3)]
 
-    meta = DataFrame(
-        MatrixID = ["C001", "C002", "C003", "C004"],
-        SpeciesAuthor = ["Quercus_robur", "Quercus_robur", "Orchis_purpurea", "Bad_species"],
-        OrganismType = ["Tree", "Tree", "Herbaceous perennial", "Shrub"],
-        MatrixPopulation = ["PopA", "PopA", "PopB", "PopC"],
-        MatrixStartYear = [2018, 2019, 2020, 2021],
-    )
+    meta = DataFrame(MatrixID=["C001", "C002", "C003", "C004"],
+                     SpeciesAuthor=["Quercus_robur", "Quercus_robur", "Orchis_purpurea",
+                                    "Bad_species"],
+                     OrganismType=["Tree", "Tree", "Herbaceous perennial", "Shrub"],
+                     MatrixPopulation=["PopA", "PopA", "PopB", "PopC"],
+                     MatrixStartYear=[2018, 2019, 2020, 2021])
 
     cdb = cdb_build_cdb([A1, A2, A3, A4], [U1, U2, U3, U4],
                         [F1, F2, F3, F4], [C1, C2, C3, C4];
@@ -181,7 +174,8 @@ using RData
         @test cdb_id(orchid) == ["C003"]
 
         # Pair predicate & index subset
-        clean = cdb_subset(cdb_flag(cdb), :check_NA_F => ==(false), :check_component_sum => ==(true))
+        clean = cdb_subset(cdb_flag(cdb), :check_NA_F => ==(false),
+                           :check_component_sum => ==(true))
         @test nrow(clean) == 3
         @test nrow(cdb_subset(cdb, [1, 3])) == 2
 
@@ -194,8 +188,9 @@ using RData
         flat = cdb_flatten(clean)
         @test flat isa DataFrame
         @test !("mat" in names(flat))
-        @test all(c in names(flat) for c in ("matA", "matU", "matF", "matC",
-                                             "matrixClassOrganized", "matrixClassAuthor", "matrixClassNumber"))
+        @test all(c in names(flat)
+                  for c in ("matA", "matU", "matF", "matC",
+                            "matrixClassOrganized", "matrixClassAuthor", "matrixClassNumber"))
         @test flat.matrixClassOrganized[1] == "prop|active|active"
 
         # Stage collapse across database preserves lambda to < 1e-10

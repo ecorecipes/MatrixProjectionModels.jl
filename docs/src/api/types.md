@@ -1,23 +1,54 @@
 # Types
 
-Core types for representing stage classes and matrix projection models.
+Core types for representing stage classes, matrix projection models, density-dependent
+vital-rate responses, historical conditionals, and transition supplements.
 
 ## Stage Classification
 
 ```@docs
 StageClassType
-ActiveStage
-PropaguleStage
-DormantStage
 StageClass
 ```
+
+Enum values of `StageClassType`: `ActiveStage`, `PropaguleStage`, `DormantStage`.
 
 ## Model Types
 
 ```@docs
 MatrixProjectionModel
-n_stages
+PeriodicMPM
 AbstractMPMStructure
 LeslieMPM
 LefkovitchMPM
+```
+
+Shared projection traits and solution supertypes re-exported from
+`StructuredPopulationCore`: `AbstractProjectionStructure`, `AbstractDensityDependence`,
+`DensityIndependent`, `DensityDependent`, `AbstractStochasticity`, `Deterministic`,
+`StochasticKernelResampled`, `StochasticParameterResampled`, `Demographic`,
+`DirectIteration`, `EigenAnalysis`, `AbstractProjectionSolution`, and `n_stages`.
+
+## Density-Dependent Vital-Rate Responses
+
+```@docs
+AbstractDensityResponse
+RickerDensity
+BevertonHoltDensity
+UsherDensity
+LogisticDensity
+ThetaLogisticDensity
+ConstantDensity
+DensityVitalRateSpec
+apply_density
+```
+
+## Historical Conditionals and Transition Supplements
+
+```@docs
+conditional_ahistorical
+conditional_difference
+history_dependence
+TransitionSupplement
+supplement
+supplement!
 ```

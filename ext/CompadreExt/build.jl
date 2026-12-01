@@ -37,7 +37,8 @@ function MPM.cdb_build_cdb(mat_a::AbstractVector{<:AbstractMatrix},
                            mat_f::AbstractVector{<:AbstractMatrix},
                            mat_c::AbstractVector{<:AbstractMatrix};
                            metadata::Union{Nothing,DataFrame}=nothing,
-                           stage_classes::Union{Nothing,AbstractVector{<:AbstractVector{MPM.StageClass}}}=nothing,
+                           stage_classes::Union{Nothing,
+                                                AbstractVector{<:AbstractVector{MPM.StageClass}}}=nothing,
                            version::AbstractString="custom",
                            db_type::Symbol=:compadre)
     n = length(mat_a)
@@ -49,7 +50,8 @@ function MPM.cdb_build_cdb(mat_a::AbstractVector{<:AbstractMatrix},
 
     mats = Vector{CompadreMat{Float64}}(undef, n)
     for i in 1:n
-        sc = stage_classes === nothing ? MPM.StageClass[] : collect(MPM.StageClass, stage_classes[i])
+        sc = stage_classes === nothing ? MPM.StageClass[] :
+             collect(MPM.StageClass, stage_classes[i])
         mats[i] = CompadreMat(mat_a[i], mat_u[i], mat_f[i], mat_c[i], sc)
     end
 

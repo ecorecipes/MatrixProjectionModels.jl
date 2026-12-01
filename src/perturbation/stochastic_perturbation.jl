@@ -37,7 +37,8 @@ function perturb_stochastic(matrices::AbstractVector{<:AbstractMatrix};
     type in (:sensitivity, :elasticity) ||
         throw(ArgumentError("type must be :sensitivity or :elasticity, got :$type"))
     isempty(matrices) && throw(ArgumentError("matrices must not be empty"))
-    0 <= burn < n_sim || throw(ArgumentError("burn ($burn) must satisfy 0 <= burn < n_sim ($n_sim)"))
+    0 <= burn < n_sim ||
+        throw(ArgumentError("burn ($burn) must satisfy 0 <= burn < n_sim ($n_sim)"))
 
     n_env = length(matrices)
     n = size(matrices[1], 1)
@@ -89,7 +90,8 @@ function _stochastic_log_lambda(matrices::AbstractVector{<:AbstractMatrix},
                                 env_seq::AbstractVector{Int};
                                 burn::Int=div(length(env_seq), 10))
     n_sim = length(env_seq)
-    0 <= burn < n_sim || throw(ArgumentError("burn ($burn) must satisfy 0 <= burn < n_sim ($n_sim)"))
+    0 <= burn < n_sim ||
+        throw(ArgumentError("burn ($burn) must satisfy 0 <= burn < n_sim ($n_sim)"))
     n = size(matrices[1], 1)
 
     v = fill(1.0 / n, n)

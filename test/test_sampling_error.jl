@@ -29,7 +29,8 @@
     end
 
     @testset "compute_ci" begin
-        ci = compute_ci(mpm, m -> lambda(m), 50; n_boot=200, ci=0.99, rng=MersenneTwister(999))
+        ci = compute_ci(mpm, m -> lambda(m), 50; n_boot=200, ci=0.99,
+                        rng=MersenneTwister(999))
         @test ci.lower < ci.upper
         @test ci.se > 0
         @test length(ci.boot_values) <= 200

@@ -133,7 +133,7 @@ The `LaggedMPM` type in MatrixProjectionModels.jl represents these historical ma
 ```@example mpm
 # Round-trip: ahistorical → lagged → conditional extraction
 A_base = [0.3 3.0; 0.6 0.5]
-H_expanded = expand_lag_matrix(A_base)
+H_expanded = expand_lag_matrix(A_base, zero(A_base))
 println("Expanded lag matrix from ahistorical A:")
 display(H_expanded)
 

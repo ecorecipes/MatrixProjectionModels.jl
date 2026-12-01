@@ -10,7 +10,9 @@ _as_compadre_mat(mpm::MPM.MatrixProjectionModel) = CompadreMat(mpm)
 
 Return the vector of full projection matrices `A` from `cdb`.
 """
-MPM.cdb_matA(cdb::CompadreDB) = Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matA) for m in cdb.data.mat]
+function MPM.cdb_matA(cdb::CompadreDB)
+    return Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matA) for m in cdb.data.mat]
+end
 MPM.cdb_matA(cm::CompadreMat) = Matrix{Float64}(cm.matA)
 MPM.cdb_matA(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.A)
 
@@ -19,7 +21,9 @@ MPM.cdb_matA(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.A)
 
 Return the vector of survival/growth matrices `U` from `cdb`.
 """
-MPM.cdb_matU(cdb::CompadreDB) = Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matU) for m in cdb.data.mat]
+function MPM.cdb_matU(cdb::CompadreDB)
+    return Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matU) for m in cdb.data.mat]
+end
 MPM.cdb_matU(cm::CompadreMat) = Matrix{Float64}(cm.matU)
 MPM.cdb_matU(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.U)
 
@@ -28,7 +32,9 @@ MPM.cdb_matU(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.U)
 
 Return the vector of sexual reproduction matrices `F` from `cdb`.
 """
-MPM.cdb_matF(cdb::CompadreDB) = Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matF) for m in cdb.data.mat]
+function MPM.cdb_matF(cdb::CompadreDB)
+    return Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matF) for m in cdb.data.mat]
+end
 MPM.cdb_matF(cm::CompadreMat) = Matrix{Float64}(cm.matF)
 MPM.cdb_matF(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.F)
 
@@ -37,7 +43,9 @@ MPM.cdb_matF(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.F)
 
 Return the vector of clonal reproduction matrices `C` from `cdb`.
 """
-MPM.cdb_matC(cdb::CompadreDB) = Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matC) for m in cdb.data.mat]
+function MPM.cdb_matC(cdb::CompadreDB)
+    return Matrix{Float64}[Matrix{Float64}(_as_compadre_mat(m).matC) for m in cdb.data.mat]
+end
 MPM.cdb_matC(cm::CompadreMat) = Matrix{Float64}(cm.matC)
 MPM.cdb_matC(mpm::MPM.MatrixProjectionModel) = Matrix{Float64}(mpm.C)
 

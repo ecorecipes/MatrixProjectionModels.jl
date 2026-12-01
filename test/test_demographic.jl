@@ -2,10 +2,10 @@
     rng = Random.Xoshiro(424242)
 
     # Two-stage model with explicit U (survival/growth) and F (fecundity).
-    U = [0.0  0.0;
-         0.6  0.55]            # juvenile -> adult (0.6); adult persists (0.55)
-    F = [0.0  2.0;             # adults produce juveniles
-         0.0  0.0]
+    U = [0.0 0.0;
+         0.6 0.55]            # juvenile -> adult (0.6); adult persists (0.55)
+    F = [0.0 2.0;             # adults produce juveniles
+         0.0 0.0]
     mpm = MatrixProjectionModel(U, F)
     A = mpm.A                  # == U + F
     n0 = [50, 50]
