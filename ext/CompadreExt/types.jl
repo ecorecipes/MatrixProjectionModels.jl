@@ -9,16 +9,18 @@ Single MPM entry stored inside a [`CompadreDB`](@ref), holding the full
 projection matrix `matA` and its decomposition (`matU`, `matF`, `matC`),
 along with optional stage classification metadata (`matrixClass`).
 """
-struct CompadreMat{T<:Real}
+struct CompadreMat{T <: Real}
     matA::Matrix{T}
     matU::Matrix{T}
     matF::Matrix{T}
     matC::Matrix{T}
     matrixClass::Vector{MPM.StageClass}
 
-    function CompadreMat{T}(matA::Matrix{T}, matU::Matrix{T},
-                            matF::Matrix{T}, matC::Matrix{T},
-                            matrixClass::Vector{MPM.StageClass}) where {T<:Real}
+    function CompadreMat{T}(
+            matA::Matrix{T}, matU::Matrix{T},
+            matF::Matrix{T}, matC::Matrix{T},
+            matrixClass::Vector{MPM.StageClass}
+        ) where {T <: Real}
         n = size(matA, 1)
         size(matA, 2) == n || throw(DimensionMismatch("matA must be square"))
         size(matU) == (n, n) || throw(DimensionMismatch("matU must match matA dimensions"))
@@ -31,13 +33,17 @@ struct CompadreMat{T<:Real}
     end
 end
 
-function CompadreMat(matA::AbstractMatrix, matU::AbstractMatrix,
-                     matF::AbstractMatrix, matC::AbstractMatrix,
-                     matrixClass::Vector{MPM.StageClass}=MPM.StageClass[])
+function CompadreMat(
+        matA::AbstractMatrix, matU::AbstractMatrix,
+        matF::AbstractMatrix, matC::AbstractMatrix,
+        matrixClass::Vector{MPM.StageClass} = MPM.StageClass[]
+    )
     T = promote_type(Float64, eltype(matA), eltype(matU), eltype(matF), eltype(matC))
-    return CompadreMat{T}(Matrix{T}(matA), Matrix{T}(matU),
-                          Matrix{T}(matF), Matrix{T}(matC),
-                          copy(matrixClass))
+    return CompadreMat{T}(
+        Matrix{T}(matA), Matrix{T}(matU),
+        Matrix{T}(matF), Matrix{T}(matC),
+        copy(matrixClass)
+    )
 end
 
 function CompadreMat(mpm::MPM.MatrixProjectionModel)
@@ -47,16 +53,20 @@ end
 function MPM.MatrixProjectionModel(cm::CompadreMat)
     n = size(cm.matA, 1)
     stage_names = if length(cm.matrixClass) == n
-        raw = [Symbol(isempty(strip(s.author)) ? "stage_$(s.number)" : strip(s.author))
-               for s in cm.matrixClass]
+        raw = [
+            Symbol(isempty(strip(s.author)) ? "stage_$(s.number)" : strip(s.author))
+                for s in cm.matrixClass
+        ]
         length(unique(raw)) == n ? raw : [Symbol("stage_$i") for i in 1:n]
     else
         [Symbol("stage_$i") for i in 1:n]
     end
-    return MPM.MatrixProjectionModel(copy(cm.matA), copy(cm.matU),
-                                     copy(cm.matF), copy(cm.matC);
-                                     stages=copy(cm.matrixClass),
-                                     stage_names=stage_names)
+    return MPM.MatrixProjectionModel(
+        copy(cm.matA), copy(cm.matU),
+        copy(cm.matF), copy(cm.matC);
+        stages = copy(cm.matrixClass),
+        stage_names = stage_names
+    )
 end
 
 Base.size(cm::CompadreMat) = size(cm.matA)
@@ -64,10 +74,10 @@ Base.size(cm::CompadreMat, d::Integer) = size(cm.matA, d)
 
 function Base.:(==)(a::CompadreMat, b::CompadreMat)
     return isequal(a.matA, b.matA) &&
-           isequal(a.matU, b.matU) &&
-           isequal(a.matF, b.matF) &&
-           isequal(a.matC, b.matC) &&
-           a.matrixClass == b.matrixClass
+        isequal(a.matU, b.matU) &&
+        isequal(a.matF, b.matF) &&
+        isequal(a.matC, b.matC) &&
+        a.matrixClass == b.matrixClass
 end
 
 """
@@ -82,8 +92,10 @@ struct CompadreDB <: MPM.AbstractCompadreDB
     db_type::Symbol  # :compadre or :comadre
 end
 
-function CompadreDB(data::DataFrame; version::AbstractString="unknown",
-                    db_type::Symbol=:compadre)
+function CompadreDB(
+        data::DataFrame; version::AbstractString = "unknown",
+        db_type::Symbol = :compadre
+    )
     return CompadreDB(data, String(version), db_type)
 end
 
@@ -95,18 +107,24 @@ Base.size(cdb::CompadreDB, d::Integer) = size(getfield(cdb, :data), d)
 Base.names(cdb::CompadreDB) = names(getfield(cdb, :data))
 
 function Base.getindex(cdb::CompadreDB, idx::AbstractVector)
-    return CompadreDB(getfield(cdb, :data)[idx, :], getfield(cdb, :version),
-                      getfield(cdb, :db_type))
+    return CompadreDB(
+        getfield(cdb, :data)[idx, :], getfield(cdb, :version),
+        getfield(cdb, :db_type)
+    )
 end
 
 function Base.getindex(cdb::CompadreDB, idx::Integer)
-    return CompadreDB(getfield(cdb, :data)[[idx], :], getfield(cdb, :version),
-                      getfield(cdb, :db_type))
+    return CompadreDB(
+        getfield(cdb, :data)[[idx], :], getfield(cdb, :version),
+        getfield(cdb, :db_type)
+    )
 end
 
 function Base.getindex(cdb::CompadreDB, ::Colon)
-    return CompadreDB(copy(getfield(cdb, :data)), getfield(cdb, :version),
-                      getfield(cdb, :db_type))
+    return CompadreDB(
+        copy(getfield(cdb, :data)), getfield(cdb, :version),
+        getfield(cdb, :db_type)
+    )
 end
 
 function Base.getproperty(cdb::CompadreDB, name::Symbol)
@@ -116,7 +134,7 @@ function Base.getproperty(cdb::CompadreDB, name::Symbol)
     return getproperty(getfield(cdb, :data), name)
 end
 
-function Base.propertynames(cdb::CompadreDB, private::Bool=false)
+function Base.propertynames(cdb::CompadreDB, private::Bool = false)
     return (fieldnames(CompadreDB)..., propertynames(getfield(cdb, :data), private)...)
 end
 

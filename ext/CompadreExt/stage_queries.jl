@@ -89,6 +89,8 @@ function MPM.mpm_first_active(mpm::MPM.MatrixProjectionModel)
 end
 
 function MPM.mpm_first_active(cdb::CompadreDB)
-    return Union{Int,Missing}[MPM.mpm_first_active(_as_compadre_mat(m))
-                              for m in cdb.data.mat]
+    return Union{Int, Missing}[
+        MPM.mpm_first_active(_as_compadre_mat(m))
+            for m in cdb.data.mat
+    ]
 end

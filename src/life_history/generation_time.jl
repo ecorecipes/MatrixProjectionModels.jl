@@ -25,13 +25,15 @@ All three methods use exact fundamental-matrix formulas (no `lx_crit` life-table
 - `matR`: Reproductive matrix
 - `start`: Starting stage
 """
-function gen_time(matU::AbstractMatrix, matR::AbstractMatrix;
-                  start::Int=1, method::Symbol=:R0)
+function gen_time(
+        matU::AbstractMatrix, matR::AbstractMatrix;
+        start::Int = 1, method::Symbol = :R0
+    )
     n = size(matU, 1)
     _validate_start(start, n)
 
     if method == :R0
-        R0 = net_repro_rate(matU, matR; start=start, method=:fundamental)
+        R0 = net_repro_rate(matU, matR; start = start, method = :fundamental)
         R0 <= 0 && return Inf
         A = matU .+ matR
         λ = lambda(A)

@@ -3,7 +3,7 @@
         m = LogisticFecundity(5.0, 0.5, 10.0)
         @test m(10.0) ≈ 2.5  # Midpoint
         @test m(0.0) < 0.5   # Low at young age
-        @test m(100.0) ≈ 5.0 atol=0.01  # Asymptote
+        @test m(100.0) ≈ 5.0 atol = 0.01  # Asymptote
     end
 
     @testset "StepFecundity" begin
@@ -16,7 +16,7 @@
     @testset "VonBertalanffyFecundity" begin
         m = VonBertalanffyFecundity(10.0, 0.1)
         @test m(0.0) ≈ 0.0
-        @test m(100.0) ≈ 10.0 atol=0.1
+        @test m(100.0) ≈ 10.0 atol = 0.1
         @test m(10.0) > 0
     end
 
@@ -34,9 +34,9 @@
 
     @testset "model_fecundity" begin
         m = LogisticFecundity(5.0, 0.5, 10.0)
-        result = model_fecundity(m; ages=0:50)
+        result = model_fecundity(m; ages = 0:50)
         @test length(result.x) == 51
         @test length(result.fx) == 51
-        @test result.fx[11] ≈ 2.5 atol=0.1
+        @test result.fx[11] ≈ 2.5 atol = 0.1
     end
 end

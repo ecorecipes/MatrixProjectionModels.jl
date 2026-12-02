@@ -31,22 +31,28 @@ end
 
 # --- LTRE forwarding for MatrixProjectionModel ---
 
-function StructuredPopulationCore.ltre(treatment::MatrixProjectionModel,
-                                       reference::MatrixProjectionModel;
-                                       method::Symbol=:midpoint)
-    return ltre(treatment.A, reference.A; method=method)
+function StructuredPopulationCore.ltre(
+        treatment::MatrixProjectionModel,
+        reference::MatrixProjectionModel;
+        method::Symbol = :midpoint
+    )
+    return ltre(treatment.A, reference.A; method = method)
 end
 
-function StructuredPopulationCore.ltre(treatments::AbstractVector{<:MatrixProjectionModel},
-                                       reference::MatrixProjectionModel;
-                                       method::Symbol=:midpoint)
-    return [ltre(t.A, reference.A; method=method) for t in treatments]
+function StructuredPopulationCore.ltre(
+        treatments::AbstractVector{<:MatrixProjectionModel},
+        reference::MatrixProjectionModel;
+        method::Symbol = :midpoint
+    )
+    return [ltre(t.A, reference.A; method = method) for t in treatments]
 end
 
-function StructuredPopulationCore.ltre(mpms::AbstractVector{<:MatrixProjectionModel};
-                                       ref::Union{Symbol,Int}=:mean,
-                                       method::Symbol=:midpoint)
-    return ltre([m.A for m in mpms]; ref=ref, method=method)
+function StructuredPopulationCore.ltre(
+        mpms::AbstractVector{<:MatrixProjectionModel};
+        ref::Union{Symbol, Int} = :mean,
+        method::Symbol = :midpoint
+    )
+    return ltre([m.A for m in mpms]; ref = ref, method = method)
 end
 
 function StructuredPopulationCore.ltre_random(mpms::AbstractVector{<:MatrixProjectionModel})
@@ -62,8 +68,10 @@ function StructuredPopulationCore.first_step_amplification(prob::MPMProblem)
     return first_step_amplification(_get_matrix(prob))
 end
 
-function StructuredPopulationCore.attenuation_envelope(mpm::MatrixProjectionModel,
-                                                       t::Integer)
+function StructuredPopulationCore.attenuation_envelope(
+        mpm::MatrixProjectionModel,
+        t::Integer
+    )
     return attenuation_envelope(mpm.A, t)
 end
 function StructuredPopulationCore.attenuation_envelope(prob::MPMProblem, t::Integer)
@@ -90,31 +98,41 @@ StructuredPopulationCore.upper_inertia(prob::MPMProblem) = upper_inertia(_get_ma
 StructuredPopulationCore.lower_inertia(mpm::MatrixProjectionModel) = lower_inertia(mpm.A)
 StructuredPopulationCore.lower_inertia(prob::MPMProblem) = lower_inertia(_get_matrix(prob))
 
-function StructuredPopulationCore.case_inertia(mpm::MatrixProjectionModel,
-                                               n0::AbstractVector)
+function StructuredPopulationCore.case_inertia(
+        mpm::MatrixProjectionModel,
+        n0::AbstractVector
+    )
     return case_inertia(mpm.A, n0)
 end
-function StructuredPopulationCore.case_inertia(prob::MPMProblem, n0::AbstractVector=prob.n0)
+function StructuredPopulationCore.case_inertia(prob::MPMProblem, n0::AbstractVector = prob.n0)
     return case_inertia(_get_matrix(prob), n0)
 end
 
-function StructuredPopulationCore.case_attenuation(mpm::MatrixProjectionModel,
-                                                   n0::AbstractVector; kwargs...)
+function StructuredPopulationCore.case_attenuation(
+        mpm::MatrixProjectionModel,
+        n0::AbstractVector; kwargs...
+    )
     return case_attenuation(mpm.A, n0; kwargs...)
 end
-function StructuredPopulationCore.case_attenuation(prob::MPMProblem,
-                                                   n0::AbstractVector=prob.n0; kwargs...)
+function StructuredPopulationCore.case_attenuation(
+        prob::MPMProblem,
+        n0::AbstractVector = prob.n0; kwargs...
+    )
     return case_attenuation(_get_matrix(prob), n0; kwargs...)
 end
 
-function StructuredPopulationCore.transient_summary(mpm::MatrixProjectionModel,
-                                                    n0::Union{AbstractVector,Nothing}=nothing;
-                                                    kwargs...)
+function StructuredPopulationCore.transient_summary(
+        mpm::MatrixProjectionModel,
+        n0::Union{AbstractVector, Nothing} = nothing;
+        kwargs...
+    )
     return transient_summary(mpm.A, n0; kwargs...)
 end
-function StructuredPopulationCore.transient_summary(prob::MPMProblem,
-                                                    n0::Union{AbstractVector,Nothing}=prob.n0;
-                                                    kwargs...)
+function StructuredPopulationCore.transient_summary(
+        prob::MPMProblem,
+        n0::Union{AbstractVector, Nothing} = prob.n0;
+        kwargs...
+    )
     return transient_summary(_get_matrix(prob), n0; kwargs...)
 end
 

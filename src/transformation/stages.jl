@@ -25,8 +25,10 @@ Classify stages into standard types based on matrix structure.
 # Returns
 Vector of `StageClassType`: ActiveStage, PropaguleStage, or DormantStage.
 """
-function standard_stages(matF::AbstractMatrix;
-                         matC::Union{Nothing,AbstractMatrix}=nothing)
+function standard_stages(
+        matF::AbstractMatrix;
+        matC::Union{Nothing, AbstractMatrix} = nothing
+    )
     n = size(matF, 1)
     C = matC === nothing ? zeros(n, n) : matC
 

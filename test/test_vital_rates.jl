@@ -1,11 +1,15 @@
 @testset "Vital Rates" begin
     # Lefkovitch-style matrix with stasis, growth, and retrogression
-    U = [0.2 0.0 0.0;
-         0.3 0.4 0.1;
-         0.0 0.2 0.3]
-    F = [0.0 1.0 3.0;
-         0.0 0.0 0.0;
-         0.0 0.0 0.0]
+    U = [
+        0.2 0.0 0.0;
+        0.3 0.4 0.1;
+        0.0 0.2 0.3
+    ]
+    F = [
+        0.0 1.0 3.0;
+        0.0 0.0 0.0;
+        0.0 0.0 0.0
+    ]
 
     @testset "vr_vec_survival" begin
         surv = vr_vec_survival(U)
@@ -59,8 +63,8 @@
     @testset "Dormancy" begin
         # Mark stage 3 as dormant
         dorm = [3]
-        enter = vr_vec_dorm_enter(U; dorm_stages=dorm)
-        exit_d = vr_vec_dorm_exit(U; dorm_stages=dorm)
+        enter = vr_vec_dorm_enter(U; dorm_stages = dorm)
+        exit_d = vr_vec_dorm_exit(U; dorm_stages = dorm)
         @test enter[3] == 0.0  # Stage 3 is dormant, no "entering" from itself
         @test exit_d[1] == 0.0  # Stage 1 is not dormant
     end

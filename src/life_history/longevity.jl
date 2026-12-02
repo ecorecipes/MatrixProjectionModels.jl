@@ -9,7 +9,7 @@ Based on Rage::longevity.
 Age at which survivorship lx first drops below `lx_crit`.
 This is an estimate of maximum lifespan.
 """
-function longevity(matU::AbstractMatrix; start::Int=1, lx_crit::Real=0.01, xmax::Int=1000)
+function longevity(matU::AbstractMatrix; start::Int = 1, lx_crit::Real = 0.01, xmax::Int = 1000)
     n = size(matU, 1)
     _validate_start(start, n)
     n_vec = zeros(Float64, n)

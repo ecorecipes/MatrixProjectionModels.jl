@@ -9,7 +9,7 @@ Based on Rage::mature_prob, mature_age, mature_distrib.
 Probability of reaching reproductive maturity starting from a given stage.
 matR is the reproductive matrix (F or F+C).
 """
-function mature_prob(matU::AbstractMatrix, matR::AbstractMatrix; start::Int=1)
+function mature_prob(matU::AbstractMatrix, matR::AbstractMatrix; start::Int = 1)
     n = size(matU, 1)
     _validate_start(start, n)
 
@@ -39,7 +39,7 @@ function mature_prob(matU::AbstractMatrix, matR::AbstractMatrix; start::Int=1)
     for _ in 1:10000
         new_state = matU_abs * state
         total_in_repro = sum(new_state[j] for j in 1:n if repro[j])
-        if total_in_repro > 1 - 1e-10 || sum(new_state) < 1e-15
+        if total_in_repro > 1 - 1.0e-10 || sum(new_state) < 1.0e-15
             return min(total_in_repro, 1.0)
         end
         state = new_state
@@ -55,7 +55,7 @@ Mean age at reproductive maturity (expected time spent in non-reproductive stage
 starting from stage `start`), computed as the column sum `sum(@view N_nr[:, start_pos])`
 of the non-reproductive fundamental matrix ``N_{\\text{nr}} = (I - U_{\\text{nr}})^{-1}``.
 """
-function mature_age(matU::AbstractMatrix, matR::AbstractMatrix; start::Int=1)
+function mature_age(matU::AbstractMatrix, matR::AbstractMatrix; start::Int = 1)
     n = size(matU, 1)
     _validate_start(start, n)
 

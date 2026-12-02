@@ -31,9 +31,11 @@ to new stage ``k`` (row summation) and ``(W_\\pi)_{i, k} = w_i / \\sum_{j \\in G
 for ``i \\in G_k`` (column weighting). This preserves the dominant eigenvalue ``\\lambda``
 exactly when `collapse` partitions `1:n`.
 """
-function mpm_collapse(matU::AbstractMatrix, matF::AbstractMatrix,
-                      collapse::AbstractVector{<:AbstractVector{<:Integer}};
-                      matC::Union{Nothing,AbstractMatrix}=nothing)
+function mpm_collapse(
+        matU::AbstractMatrix, matF::AbstractMatrix,
+        collapse::AbstractVector{<:AbstractVector{<:Integer}};
+        matC::Union{Nothing, AbstractMatrix} = nothing
+    )
     n = size(matU, 1)
     size(matU, 2) == n || throw(DimensionMismatch("matU must be square"))
     size(matF) == (n, n) || throw(DimensionMismatch("matF must match matU dimensions"))
@@ -82,10 +84,12 @@ function mpm_collapse(matU::AbstractMatrix, matF::AbstractMatrix,
     C_new = P_mat * C * W_pi
 
     stage_names = [Symbol("stage_$i") for i in 1:n_new]
-    return MatrixProjectionModel(U_new, F_new, C_new; stage_names=stage_names)
+    return MatrixProjectionModel(U_new, F_new, C_new; stage_names = stage_names)
 end
 
-function mpm_collapse(mpm::MatrixProjectionModel,
-                      collapse::AbstractVector{<:AbstractVector{<:Integer}})
-    return mpm_collapse(mpm.U, mpm.F, collapse; matC=mpm.C)
+function mpm_collapse(
+        mpm::MatrixProjectionModel,
+        collapse::AbstractVector{<:AbstractVector{<:Integer}}
+    )
+    return mpm_collapse(mpm.U, mpm.F, collapse; matC = mpm.C)
 end

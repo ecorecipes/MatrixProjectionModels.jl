@@ -18,11 +18,11 @@ r_compadre = (
 )
 
 r_comadre = (
-    lambda = 0.0290,
-    sensitivity = 0.0530,
-    elasticity = 0.0810,
+    lambda = 0.029,
+    sensitivity = 0.053,
+    elasticity = 0.081,
     life_expect = 0.0077,
-    net_repro_rate = 0.0070,
+    net_repro_rate = 0.007,
     gen_time = 0.0277,
     longevity = 0.0137,
     full_pipeline = 0.2143,
@@ -31,7 +31,7 @@ r_comadre = (
 # Julia results (after longevity optimization)
 jl_compadre = (
     lambda = 0.0039,
-    sensitivity = 0.0080,
+    sensitivity = 0.008,
     elasticity = 0.0078,
     life_expect = 0.0013,
     net_repro_rate = 0.0013,
@@ -42,7 +42,7 @@ jl_compadre = (
 
 jl_comadre = (
     lambda = 0.0023,
-    sensitivity = 0.0050,
+    sensitivity = 0.005,
     elasticity = 0.0049,
     life_expect = 0.0017,
     net_repro_rate = 0.0005,
@@ -63,18 +63,20 @@ jl_single = Dict(
     "lambda 10x10" => 12.8, "sensitivity 10x10" => 26.2, "full 10x10" => 113.3,
 )
 
-println("=" ^ 75)
+println("="^75)
 println("  Julia (MatrixProjectionModels.jl) vs R — Benchmark Comparison")
 println("  500 models from COMPADRE, same hardware, same data")
-println("=" ^ 75)
+println("="^75)
 
 println("\n--- Batch benchmarks: 500 COMPADRE models ---")
-println("-" ^ 75)
+println("-"^75)
 @printf("%-20s  %10s  %10s  %10s\n", "Function", "R (s)", "Julia (s)", "Speedup")
-println("-" ^ 75)
+println("-"^75)
 
-funcs = [:lambda, :sensitivity, :elasticity, :life_expect,
-         :net_repro_rate, :gen_time, :longevity, :full_pipeline]
+funcs = [
+    :lambda, :sensitivity, :elasticity, :life_expect,
+    :net_repro_rate, :gen_time, :longevity, :full_pipeline,
+]
 for f in funcs
     r = getfield(r_compadre, f)
     j = getfield(jl_compadre, f)
@@ -84,9 +86,9 @@ for f in funcs
 end
 
 println("\n--- Batch benchmarks: 500 COMADRE models ---")
-println("-" ^ 75)
+println("-"^75)
 @printf("%-20s  %10s  %10s  %10s\n", "Function", "R (s)", "Julia (s)", "Speedup")
-println("-" ^ 75)
+println("-"^75)
 for f in funcs
     r = getfield(r_comadre, f)
     j = getfield(jl_comadre, f)
@@ -96,15 +98,17 @@ for f in funcs
 end
 
 println("\n--- Single matrix benchmarks (us/call) ---")
-println("-" ^ 75)
+println("-"^75)
 @printf("%-22s  %10s  %10s  %10s\n", "Operation", "R (us)", "Julia (us)", "Speedup")
-println("-" ^ 75)
-for key in ["lambda 3x3", "sensitivity 3x3", "full 3x3",
-            "lambda 5x5", "sensitivity 5x5", "full 5x5",
-            "lambda 10x10", "sensitivity 10x10", "full 10x10"]
+println("-"^75)
+for key in [
+        "lambda 3x3", "sensitivity 3x3", "full 3x3",
+        "lambda 5x5", "sensitivity 5x5", "full 5x5",
+        "lambda 10x10", "sensitivity 10x10", "full 10x10",
+    ]
     r = r_single[key]
     j = jl_single[key]
     speedup = r / j
     @printf("%-22s  %10.1f  %10.1f  %8.1fx\n", key, r, j, speedup)
 end
-println("-" ^ 75)
+println("-"^75)

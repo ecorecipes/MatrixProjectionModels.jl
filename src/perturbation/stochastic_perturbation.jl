@@ -28,12 +28,14 @@ to mean matrix elements ``\\mu_{ij}``:
 # Returns
 Matrix of stochastic sensitivities or elasticities.
 """
-function perturb_stochastic(matrices::AbstractVector{<:AbstractMatrix};
-                            pert::Real=1e-6,
-                            type::Symbol=:sensitivity,
-                            n_sim::Int=50000,
-                            burn::Int=div(n_sim, 10),
-                            rng::AbstractRNG=Random.default_rng())
+function perturb_stochastic(
+        matrices::AbstractVector{<:AbstractMatrix};
+        pert::Real = 1.0e-6,
+        type::Symbol = :sensitivity,
+        n_sim::Int = 50000,
+        burn::Int = div(n_sim, 10),
+        rng::AbstractRNG = Random.default_rng()
+    )
     type in (:sensitivity, :elasticity) ||
         throw(ArgumentError("type must be :sensitivity or :elasticity, got :$type"))
     isempty(matrices) && throw(ArgumentError("matrices must not be empty"))
@@ -48,7 +50,7 @@ function perturb_stochastic(matrices::AbstractVector{<:AbstractMatrix};
     env_seq = rand(rng, 1:n_env, n_sim)
 
     base_mats = [Matrix{Float64}(m) for m in matrices]
-    base_log_λs = _stochastic_log_lambda(base_mats, env_seq; burn=burn)
+    base_log_λs = _stochastic_log_lambda(base_mats, env_seq; burn = burn)
 
     result = zeros(Float64, n, n)
     A_mean = mean(base_mats)
@@ -60,7 +62,7 @@ function perturb_stochastic(matrices::AbstractVector{<:AbstractMatrix};
             perturbed[k][i, j] = base_mats[k][i, j] + pert
         end
 
-        pert_log_λs = _stochastic_log_lambda(perturbed, env_seq; burn=burn)
+        pert_log_λs = _stochastic_log_lambda(perturbed, env_seq; burn = burn)
         sens = (pert_log_λs - base_log_λs) / pert
 
         # Restore perturbed matrices for next element
@@ -86,9 +88,11 @@ end
 Compute log stochastic growth rate via simulation, discarding the first `burn`
 initial timesteps as burn-in before averaging.
 """
-function _stochastic_log_lambda(matrices::AbstractVector{<:AbstractMatrix},
-                                env_seq::AbstractVector{Int};
-                                burn::Int=div(length(env_seq), 10))
+function _stochastic_log_lambda(
+        matrices::AbstractVector{<:AbstractMatrix},
+        env_seq::AbstractVector{Int};
+        burn::Int = div(length(env_seq), 10)
+    )
     n_sim = length(env_seq)
     0 <= burn < n_sim ||
         throw(ArgumentError("burn ($burn) must satisfy 0 <= burn < n_sim ($n_sim)"))
@@ -115,10 +119,12 @@ function _stochastic_log_lambda(matrices::AbstractVector{<:AbstractMatrix},
     return log_λ_sum / (n_sim - burn)
 end
 
-function _stochastic_log_lambda(matrices::AbstractVector{<:AbstractMatrix},
-                                n_sim::Int;
-                                burn::Int=div(n_sim, 10),
-                                rng::AbstractRNG=Random.default_rng())
+function _stochastic_log_lambda(
+        matrices::AbstractVector{<:AbstractMatrix},
+        n_sim::Int;
+        burn::Int = div(n_sim, 10),
+        rng::AbstractRNG = Random.default_rng()
+    )
     env_seq = rand(rng, 1:length(matrices), n_sim)
-    return _stochastic_log_lambda(matrices, env_seq; burn=burn)
+    return _stochastic_log_lambda(matrices, env_seq; burn = burn)
 end

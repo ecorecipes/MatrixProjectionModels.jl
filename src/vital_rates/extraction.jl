@@ -9,7 +9,7 @@ Based on Rage::vr_vec_* functions.
 Stage-specific survival: column sums of U.
 """
 function vr_vec_survival(matU::AbstractMatrix)
-    return vec(sum(matU; dims=1))
+    return vec(sum(matU; dims = 1))
 end
 
 """
@@ -26,7 +26,7 @@ function vr_vec_growth(matU::AbstractMatrix)
         col_sum = sum(matU[:, j])
         if col_sum > 0
             # Sum of transitions to higher stages
-            higher = sum(matU[i, j] for i in (j + 1):n; init=0.0)
+            higher = sum(matU[i, j] for i in (j + 1):n; init = 0.0)
             growth[j] = higher / col_sum
         end
     end
@@ -47,7 +47,7 @@ function vr_vec_shrinkage(matU::AbstractMatrix)
         col_sum = sum(matU[:, j])
         if col_sum > 0
             # Sum of transitions to lower stages
-            lower = sum(matU[i, j] for i in 1:(j - 1); init=0.0)
+            lower = sum(matU[i, j] for i in 1:(j - 1); init = 0.0)
             shrinkage[j] = lower / col_sum
         end
     end
@@ -102,7 +102,7 @@ function vr_vec_dorm_enter(matU::AbstractMatrix; dorm_stages::AbstractVector{Int
     for j in active
         col_sum = sum(matU[:, j])
         if col_sum > 0
-            dorm_total = sum(matU[i, j] for i in dorm_stages; init=0.0)
+            dorm_total = sum(matU[i, j] for i in dorm_stages; init = 0.0)
             result[j] = dorm_total / col_sum
         end
     end
@@ -121,7 +121,7 @@ function vr_vec_dorm_exit(matU::AbstractMatrix; dorm_stages::AbstractVector{Int}
     for j in dorm_stages
         col_sum = sum(matU[:, j])
         if col_sum > 0
-            active_total = sum(matU[i, j] for i in active; init=0.0)
+            active_total = sum(matU[i, j] for i in active; init = 0.0)
             result[j] = active_total / col_sum
         end
     end

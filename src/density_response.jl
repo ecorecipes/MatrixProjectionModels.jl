@@ -36,12 +36,12 @@ Ricker-type overcompensatory density dependence:
 At N=0, f = exp(α). Decays exponentially with density.
 Can produce overcompensation (f < 1 at high densities even if α > 0).
 """
-struct RickerDensity{T<:Real} <: AbstractDensityResponse
+struct RickerDensity{T <: Real} <: AbstractDensityResponse
     α::T
     β::T
 end
 
-RickerDensity(; α=0.0, β=1.0) = RickerDensity(α, β)
+RickerDensity(; α = 0.0, β = 1.0) = RickerDensity(α, β)
 
 (f::RickerDensity)(N::Real) = exp(f.α - f.β * N)
 
@@ -54,12 +54,12 @@ Beverton-Holt compensatory density dependence:
 At N=0, f = α. Monotonically decreasing, bounded below by 0.
 Classic contest competition form — carrying capacity K = (α-1)/β when α > 1.
 """
-struct BevertonHoltDensity{T<:Real} <: AbstractDensityResponse
+struct BevertonHoltDensity{T <: Real} <: AbstractDensityResponse
     α::T
     β::T
 end
 
-BevertonHoltDensity(; α=1.0, β=1.0) = BevertonHoltDensity(α, β)
+BevertonHoltDensity(; α = 1.0, β = 1.0) = BevertonHoltDensity(α, β)
 
 (f::BevertonHoltDensity)(N::Real) = f.α / (1 + f.β * N)
 
@@ -71,12 +71,12 @@ Usher/logistic-type sigmoidal density dependence:
 
 Logistic (sigmoidal) decline with density. At low N, f ≈ 1/(1+exp(α)).
 """
-struct UsherDensity{T<:Real} <: AbstractDensityResponse
+struct UsherDensity{T <: Real} <: AbstractDensityResponse
     α::T
     β::T
 end
 
-UsherDensity(; α=0.0, β=1.0) = UsherDensity(α, β)
+UsherDensity(; α = 0.0, β = 1.0) = UsherDensity(α, β)
 
 (f::UsherDensity)(N::Real) = 1.0 / (1.0 + exp(f.α + f.β * N))
 
@@ -90,12 +90,12 @@ At N=0, f = 1. Linearly decreasing to 0 at N = K.
 The parameter `r` is unused in the modifier but conventionally stored
 for the full logistic growth context.
 """
-struct LogisticDensity{T<:Real} <: AbstractDensityResponse
+struct LogisticDensity{T <: Real} <: AbstractDensityResponse
     r::T
     K::T
 end
 
-LogisticDensity(; r=1.0, K=100.0) = LogisticDensity(r, K)
+LogisticDensity(; r = 1.0, K = 100.0) = LogisticDensity(r, K)
 
 (f::LogisticDensity)(N::Real) = max(zero(N), 1 - N / f.K)
 
@@ -109,13 +109,13 @@ Generalizes linear logistic (θ=1). θ < 1 gives concave decline (strong
 regulation at low N), θ > 1 gives convex decline (weak regulation until
 near K).
 """
-struct ThetaLogisticDensity{T<:Real} <: AbstractDensityResponse
+struct ThetaLogisticDensity{T <: Real} <: AbstractDensityResponse
     r::T
     K::T
     θ::T
 end
 
-ThetaLogisticDensity(; r=1.0, K=100.0, θ=1.0) = ThetaLogisticDensity(r, K, θ)
+ThetaLogisticDensity(; r = 1.0, K = 100.0, θ = 1.0) = ThetaLogisticDensity(r, K, θ)
 
 (f::ThetaLogisticDensity)(N::Real) = max(zero(N), 1 - (N / f.K)^f.θ)
 
@@ -152,10 +152,12 @@ spec = DensityVitalRateSpec(
 )
 ```
 """
-struct DensityVitalRateSpec{S<:AbstractDensityResponse,
-                            G<:AbstractDensityResponse,
-                            F<:AbstractDensityResponse,
-                            R<:AbstractDensityResponse}
+struct DensityVitalRateSpec{
+        S <: AbstractDensityResponse,
+        G <: AbstractDensityResponse,
+        F <: AbstractDensityResponse,
+        R <: AbstractDensityResponse,
+    }
     survival::S
     growth::G
     fecundity::F
@@ -164,11 +166,12 @@ struct DensityVitalRateSpec{S<:AbstractDensityResponse,
 end
 
 function DensityVitalRateSpec(;
-                              survival::AbstractDensityResponse=ConstantDensity(),
-                              growth::AbstractDensityResponse=ConstantDensity(),
-                              fecundity::AbstractDensityResponse=ConstantDensity(),
-                              recruitment::AbstractDensityResponse=ConstantDensity(),
-                              time_delay::Int=1)
+        survival::AbstractDensityResponse = ConstantDensity(),
+        growth::AbstractDensityResponse = ConstantDensity(),
+        fecundity::AbstractDensityResponse = ConstantDensity(),
+        recruitment::AbstractDensityResponse = ConstantDensity(),
+        time_delay::Int = 1
+    )
     return DensityVitalRateSpec(survival, growth, fecundity, recruitment, time_delay)
 end
 
@@ -191,8 +194,10 @@ function _validate_density_spec(spec::DensityVitalRateSpec)
     return spec
 end
 
-function apply_density(spec::DensityVitalRateSpec,
-                       matU::AbstractMatrix, matF::AbstractMatrix, N::Real)
+function apply_density(
+        spec::DensityVitalRateSpec,
+        matU::AbstractMatrix, matF::AbstractMatrix, N::Real
+    )
     _validate_density_spec(spec)
     surv_mod = spec.survival(N)
     fec_mod = spec.fecundity(N)
@@ -208,9 +213,11 @@ are modified by the fecundity response; others by the survival response.
 `growth`, `recruitment`, and lagged density responses are not yet implemented for
 combined matrices and will raise an error if requested.
 """
-function apply_density(spec::DensityVitalRateSpec,
-                       matA::AbstractMatrix, N::Real;
-                       fec_rows::AbstractVector{Int}=1:1)
+function apply_density(
+        spec::DensityVitalRateSpec,
+        matA::AbstractMatrix, N::Real;
+        fec_rows::AbstractVector{Int} = 1:1
+    )
     _validate_density_spec(spec)
     result = copy(float.(matA))
     surv_mod = spec.survival(N)

@@ -24,14 +24,18 @@ governed by the annual monodromy matrix
 - `phase_names::Vector{Symbol}`: Labels for each phase in the cycle
 - `stage_names::Vector{Symbol}`: Labels for each demographic stage
 """
-struct PeriodicMPM{T<:Real,M<:AbstractMatrix{T}}
+struct PeriodicMPM{T <: Real, M <: AbstractMatrix{T}}
     matrices::Vector{M}
     phase_names::Vector{Symbol}
     stage_names::Vector{Symbol}
 
-    function PeriodicMPM{T,M}(matrices::Vector{M}, phase_names::Vector{Symbol},
-                              stage_names::Vector{Symbol}) where {T<:Real,
-                                                                  M<:AbstractMatrix{T}}
+    function PeriodicMPM{T, M}(
+            matrices::Vector{M}, phase_names::Vector{Symbol},
+            stage_names::Vector{Symbol}
+        ) where {
+            T <: Real,
+            M <: AbstractMatrix{T},
+        }
         isempty(matrices) &&
             throw(ArgumentError("PeriodicMPM requires at least one matrix"))
         n = size(matrices[1], 1)
@@ -45,13 +49,15 @@ struct PeriodicMPM{T<:Real,M<:AbstractMatrix{T}}
             throw(DimensionMismatch("phase_names length ($(length(phase_names))) must match number of phases ($(length(matrices)))"))
         length(stage_names) == n ||
             throw(DimensionMismatch("stage_names length ($(length(stage_names))) must match number of stages ($n)"))
-        return new{T,M}(matrices, phase_names, stage_names)
+        return new{T, M}(matrices, phase_names, stage_names)
     end
 end
 
-function PeriodicMPM(matrices::AbstractVector{<:AbstractMatrix};
-                     phase_names::Vector{Symbol}=Symbol[],
-                     stage_names::Vector{Symbol}=Symbol[])
+function PeriodicMPM(
+        matrices::AbstractVector{<:AbstractMatrix};
+        phase_names::Vector{Symbol} = Symbol[],
+        stage_names::Vector{Symbol} = Symbol[]
+    )
     isempty(matrices) && throw(ArgumentError("PeriodicMPM requires at least one matrix"))
     T = float(promote_type(map(eltype, matrices)...))
     mats = [Matrix{T}(A) for A in matrices]
@@ -59,16 +65,18 @@ function PeriodicMPM(matrices::AbstractVector{<:AbstractMatrix};
     n = size(mats[1], 1)
     pnames = isempty(phase_names) ? [Symbol("phase_$k") for k in 1:p] : copy(phase_names)
     snames = isempty(stage_names) ? [Symbol("stage_$i") for i in 1:n] : copy(stage_names)
-    return PeriodicMPM{T,Matrix{T}}(mats, pnames, snames)
+    return PeriodicMPM{T, Matrix{T}}(mats, pnames, snames)
 end
 
-function PeriodicMPM(mpms::AbstractVector{<:MatrixProjectionModel};
-                     phase_names::Vector{Symbol}=Symbol[],
-                     stage_names::Vector{Symbol}=Symbol[])
+function PeriodicMPM(
+        mpms::AbstractVector{<:MatrixProjectionModel};
+        phase_names::Vector{Symbol} = Symbol[],
+        stage_names::Vector{Symbol} = Symbol[]
+    )
     isempty(mpms) &&
         throw(ArgumentError("PeriodicMPM requires at least one MatrixProjectionModel"))
     snames = isempty(stage_names) ? copy(mpms[1].stage_names) : copy(stage_names)
-    return PeriodicMPM([m.A for m in mpms]; phase_names=phase_names, stage_names=snames)
+    return PeriodicMPM([m.A for m in mpms]; phase_names = phase_names, stage_names = snames)
 end
 
 StructuredPopulationCore.period(pm::PeriodicMPM) = length(pm.matrices)
@@ -76,8 +84,10 @@ Base.length(pm::PeriodicMPM) = length(pm.matrices)
 n_stages(pm::PeriodicMPM) = size(pm.matrices[1], 1)
 
 function Base.show(io::IO, pm::PeriodicMPM{T}) where {T}
-    return print(io, "PeriodicMPM{", T, "}(", period(pm), " phases, ", n_stages(pm),
-                 " stages)")
+    return print(
+        io, "PeriodicMPM{", T, "}(", period(pm), " phases, ", n_stages(pm),
+        " stages)"
+    )
 end
 
 """
@@ -87,7 +97,7 @@ Compute the annual monodromy matrix
 ``B_{\\text{phase}} = A_{\\text{phase}-1} \\cdots A_1 A_p \\cdots A_{\\text{phase}}``
 for one full cycle starting at `phase`.
 """
-function StructuredPopulationCore.periodic_monodromy(pm::PeriodicMPM, phase::Int=1)
+function StructuredPopulationCore.periodic_monodromy(pm::PeriodicMPM, phase::Int = 1)
     return periodic_monodromy(pm.matrices, phase)
 end
 
@@ -98,7 +108,7 @@ Asymptotic periodic growth rate of `pm`: the annual dominant eigenvalue
 ``\\lambda_{\\text{annual}} = \\rho(B_k)`` by default, or the per-step geometric
 mean ``\\lambda_{\\text{annual}}^{1/p}`` when `per_step = true`.
 """
-function StructuredPopulationCore.lambda(pm::PeriodicMPM; per_step::Bool=false)
+function StructuredPopulationCore.lambda(pm::PeriodicMPM; per_step::Bool = false)
     λ_ann = lambda(periodic_monodromy(pm, 1))
     return per_step ? λ_ann^(1.0 / period(pm)) : λ_ann
 end
@@ -177,8 +187,10 @@ end
 Project an initial population vector `n0` through `n_steps` seasonal transitions
 of `pm`, starting at `start_phase` and cycling through `1:period(pm)`.
 """
-function StructuredPopulationCore.project(pm::PeriodicMPM, n0::AbstractVector, n_steps::Int;
-                                          start_phase::Int=1, normalize::Bool=false)
+function StructuredPopulationCore.project(
+        pm::PeriodicMPM, n0::AbstractVector, n_steps::Int;
+        start_phase::Int = 1, normalize::Bool = false
+    )
     p = period(pm)
     1 <= start_phase <= p ||
         throw(ArgumentError("start_phase ($start_phase) must lie in 1:$p"))

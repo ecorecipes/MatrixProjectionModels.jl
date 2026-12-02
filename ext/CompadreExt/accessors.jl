@@ -57,7 +57,7 @@ Return a `DataFrame` containing all metadata columns of `cdb` (excluding `:mat`)
 function MPM.cdb_metadata(cdb::CompadreDB)
     df = getfield(cdb, :data)
     if "mat" in names(df)
-        return select(df, Not(:mat); copycols=true)
+        return select(df, Not(:mat); copycols = true)
     end
     return copy(df)
 end
@@ -89,7 +89,7 @@ function MPM.cdb_id(cdb::CompadreDB, columns::AbstractVector)
         String(c) in names(df) ||
             throw(ArgumentError("Column :$c not found in CompadreDB metadata"))
     end
-    seen = Dict{Any,Int}()
+    seen = Dict{Any, Int}()
     ids = Vector{Int}(undef, nrow(df))
     next_id = 0
     for i in 1:nrow(df)
@@ -105,6 +105,6 @@ function MPM.cdb_id(cdb::CompadreDB, columns::AbstractVector)
     return ids
 end
 
-function MPM.cdb_id(cdb::CompadreDB, column::Union{Symbol,AbstractString})
+function MPM.cdb_id(cdb::CompadreDB, column::Union{Symbol, AbstractString})
     return MPM.cdb_id(cdb, [Symbol(column)])
 end

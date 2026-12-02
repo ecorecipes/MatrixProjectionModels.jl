@@ -8,7 +8,7 @@ area_under_curve comes from StructuredPopulationCore.
 
 Validate that A is a square non-negative matrix suitable for population projection.
 """
-function _validate_matrix(A::AbstractMatrix; name="A")
+function _validate_matrix(A::AbstractMatrix; name = "A")
     size(A, 1) == size(A, 2) || throw(DimensionMismatch("$name must be square"))
     all(A .>= 0) || @warn "$name contains negative entries"
     return nothing
@@ -34,6 +34,6 @@ function _fundamental_matrix(U::AbstractMatrix)
     n = size(U, 1)
     ImU = Matrix{Float64}(I, n, n) .- U
     d = det(ImU)
-    abs(d) < 1e-15 && return nothing
+    abs(d) < 1.0e-15 && return nothing
     return inv(ImU)
 end

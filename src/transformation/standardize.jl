@@ -17,9 +17,11 @@ If repro_stages is not provided, it's detected from matF.
 # Returns
 `MatrixProjectionModel` with standardized structure.
 """
-function mpm_standardize(matU::AbstractMatrix, matF::AbstractMatrix;
-                         repro_stages::Union{Nothing,AbstractVector{Bool}}=nothing,
-                         matC::Union{Nothing,AbstractMatrix}=nothing)
+function mpm_standardize(
+        matU::AbstractMatrix, matF::AbstractMatrix;
+        repro_stages::Union{Nothing, AbstractVector{Bool}} = nothing,
+        matC::Union{Nothing, AbstractMatrix} = nothing
+    )
     n = size(matU, 1)
     C = matC === nothing ? zeros(n, n) : copy(float.(matC))
 
@@ -49,9 +51,11 @@ Rearrange stages of an MPM according to a new ordering.
 # Arguments
 - `new_order`: Permutation vector. `new_order[k] = i` means old stage i becomes new stage k.
 """
-function mpm_rearrange(matU::AbstractMatrix, matF::AbstractMatrix;
-                       new_order::AbstractVector{Int},
-                       matC::Union{Nothing,AbstractMatrix}=nothing)
+function mpm_rearrange(
+        matU::AbstractMatrix, matF::AbstractMatrix;
+        new_order::AbstractVector{Int},
+        matC::Union{Nothing, AbstractMatrix} = nothing
+    )
     n = size(matU, 1)
     length(new_order) == n || throw(ArgumentError("new_order must have length $n"))
     sort(new_order) == 1:n ||

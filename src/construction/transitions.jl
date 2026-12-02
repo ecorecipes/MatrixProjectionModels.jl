@@ -29,8 +29,10 @@ Build an n×n matrix from sparse `(from => to) => value` entries.
 Convention: `(from => to) => value` sets `M[to_idx, from_idx] = value`.
 Multiple entries to the same cell are summed.
 """
-function _transitions_to_matrix(::Type{T}, stage_idx::Dict{Symbol,Int}, n::Int,
-                                entries) where {T<:Real}
+function _transitions_to_matrix(
+        ::Type{T}, stage_idx::Dict{Symbol, Int}, n::Int,
+        entries
+    ) where {T <: Real}
     M = zeros(T, n, n)
     for (pair, val) in entries
         from, to = pair
@@ -49,9 +51,11 @@ Construct a `MatrixProjectionModel` from named stages and sparse
 `(from => to) => value` transition pairs. Sets A from the transitions,
 with U=A, F=0, C=0 (unknown decomposition).
 """
-function MatrixProjectionModel(stage_names::AbstractVector{Symbol},
-                               transitions::Pair{Pair{Symbol,Symbol},<:Real}...;
-                               stages::Vector{StageClass}=StageClass[])
+function MatrixProjectionModel(
+        stage_names::AbstractVector{Symbol},
+        transitions::Pair{Pair{Symbol, Symbol}, <:Real}...;
+        stages::Vector{StageClass} = StageClass[]
+    )
     n = length(stage_names)
     stage_idx = Dict(s => i for (i, s) in enumerate(stage_names))
     T = isempty(transitions) ? Float64 :
@@ -72,18 +76,22 @@ Construct a `MatrixProjectionModel` from named stages and sparse
 `(from => to) => value` entries for U, F, and C matrices.
 Computes A = U + F + C.
 """
-function MatrixProjectionModel(stage_names::AbstractVector{Symbol};
-                               U::AbstractVector=Pair{Pair{Symbol,Symbol},Float64}[],
-                               F::AbstractVector=Pair{Pair{Symbol,Symbol},Float64}[],
-                               C::AbstractVector=Pair{Pair{Symbol,Symbol},Float64}[],
-                               stages::Vector{StageClass}=StageClass[])
+function MatrixProjectionModel(
+        stage_names::AbstractVector{Symbol};
+        U::AbstractVector = Pair{Pair{Symbol, Symbol}, Float64}[],
+        F::AbstractVector = Pair{Pair{Symbol, Symbol}, Float64}[],
+        C::AbstractVector = Pair{Pair{Symbol, Symbol}, Float64}[],
+        stages::Vector{StageClass} = StageClass[]
+    )
     n = length(stage_names)
     stage_idx = Dict(s => i for (i, s) in enumerate(stage_names))
 
     # Determine element type from all entries
-    all_vals = vcat([t.second for t in U],
-                    [t.second for t in F],
-                    [t.second for t in C])
+    all_vals = vcat(
+        [t.second for t in U],
+        [t.second for t in F],
+        [t.second for t in C]
+    )
     T = isempty(all_vals) ? Float64 : promote_type(map(typeof, all_vals)...)
     T = T <: AbstractFloat ? T : Float64
 

@@ -19,8 +19,10 @@ Fecundity (F) is sampled from Poisson distributions.
 # Returns
 New `MatrixProjectionModel` with sampling error applied.
 """
-function add_mpm_error(mpm::MatrixProjectionModel, sample_size::Int;
-                       rng::AbstractRNG=Random.default_rng())
+function add_mpm_error(
+        mpm::MatrixProjectionModel, sample_size::Int;
+        rng::AbstractRNG = Random.default_rng()
+    )
     sample_size > 0 || throw(ArgumentError("sample_size must be positive"))
     n = n_stages(mpm)
 
@@ -61,8 +63,10 @@ function add_mpm_error(mpm::MatrixProjectionModel, sample_size::Int;
         end
     end
 
-    return MatrixProjectionModel(U_new, F_new, C_new;
-                                 stages=mpm.stages, stage_names=mpm.stage_names)
+    return MatrixProjectionModel(
+        U_new, F_new, C_new;
+        stages = mpm.stages, stage_names = mpm.stage_names
+    )
 end
 
 """
@@ -71,8 +75,10 @@ end
 
 Add sampling error to a raw projection matrix (treats all as survival transitions).
 """
-function add_mpm_error(A::AbstractMatrix, sample_size::Int;
-                       rng::AbstractRNG=Random.default_rng())
+function add_mpm_error(
+        A::AbstractMatrix, sample_size::Int;
+        rng::AbstractRNG = Random.default_rng()
+    )
     mpm = MatrixProjectionModel(A)
-    return add_mpm_error(mpm, sample_size; rng=rng)
+    return add_mpm_error(mpm, sample_size; rng = rng)
 end

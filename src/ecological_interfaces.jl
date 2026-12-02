@@ -20,14 +20,18 @@ function _scale_columns(M::AbstractMatrix, s::AbstractVector)
     return Float64.(M) * Diagonal(Float64.(s))
 end
 
-function _rebuild_mpm(mpm::MatrixProjectionModel;
-                      U=mpm.U, F=mpm.F, C=mpm.C)
+function _rebuild_mpm(
+        mpm::MatrixProjectionModel;
+        U = mpm.U, F = mpm.F, C = mpm.C
+    )
     U_f = Matrix{Float64}(U)
     F_f = Matrix{Float64}(F)
     C_f = Matrix{Float64}(C)
-    return MatrixProjectionModel(U_f, F_f, C_f;
-                                 stages=copy(mpm.stages),
-                                 stage_names=copy(mpm.stage_names))
+    return MatrixProjectionModel(
+        U_f, F_f, C_f;
+        stages = copy(mpm.stages),
+        stage_names = copy(mpm.stage_names)
+    )
 end
 
 function _apply_matrix_mod(m::MatrixProjectionModel, mod::NamedTuple)
@@ -76,12 +80,14 @@ function _apply_matrix_mod(m::MatrixProjectionModel, mod::NamedTuple)
     end
 
     if haskey(mod, :A) && !haskey(mod, :U) && !haskey(mod, :F) && !haskey(mod, :C)
-        return MatrixProjectionModel(Matrix{Float64}(mod.A);
-                                     stages=copy(m.stages),
-                                     stage_names=copy(m.stage_names))
+        return MatrixProjectionModel(
+            Matrix{Float64}(mod.A);
+            stages = copy(m.stages),
+            stage_names = copy(m.stage_names)
+        )
     end
 
-    return _rebuild_mpm(m; U=U, F=F, C=C)
+    return _rebuild_mpm(m; U = U, F = F, C = C)
 end
 
 function _apply_matrix_mod(A::AbstractMatrix, mod::NamedTuple)
@@ -90,8 +96,10 @@ function _apply_matrix_mod(A::AbstractMatrix, mod::NamedTuple)
         U = haskey(mod, :U) ? Matrix{Float64}(mod.U) : Matrix{Float64}(A)
         F = haskey(mod, :F) ? Matrix{Float64}(mod.F) : zeros(Float64, n, n)
         C = haskey(mod, :C) ? Matrix{Float64}(mod.C) : zeros(Float64, n, n)
-        return _apply_matrix_mod(MatrixProjectionModel(U, F, C),
-                                 Base.structdiff(mod, NamedTuple{(:U, :F, :C)}))
+        return _apply_matrix_mod(
+            MatrixProjectionModel(U, F, C),
+            Base.structdiff(mod, NamedTuple{(:U, :F, :C)})
+        )
     end
 
     M = haskey(mod, :A) ? Matrix{Float64}(mod.A) : Matrix{Float64}(A)
@@ -150,7 +158,7 @@ function _apply_supplementation(n0::AbstractVector, supp::AbstractVector)
     return Float64.(n0) .+ Float64.(supp)
 end
 
-function _apply_supplementation(n0::AbstractVector, supp::Pair{<:Integer,<:Real})
+function _apply_supplementation(n0::AbstractVector, supp::Pair{<:Integer, <:Real})
     stage, amount = supp
     1 <= stage <= length(n0) ||
         throw(ArgumentError("supplementation stage $stage out of bounds 1:$(length(n0))"))
@@ -178,12 +186,14 @@ function _merge_params(old_p, new_nt::NamedTuple)
     end
 end
 
-const _MPM_MOD_KEYS = (:A, :U, :F, :C,
-                       :survival_scale, :survival_multiplier,
-                       :fecundity_scale, :fecundity_multiplier,
-                       :clonal_scale, :clonal_multiplier,
-                       :matrix_scale, :scale,
-                       :harvest, :harvest_fraction, :cull, :cull_fraction)
+const _MPM_MOD_KEYS = (
+    :A, :U, :F, :C,
+    :survival_scale, :survival_multiplier,
+    :fecundity_scale, :fecundity_multiplier,
+    :clonal_scale, :clonal_multiplier,
+    :matrix_scale, :scale,
+    :harvest, :harvest_fraction, :cull, :cull_fraction,
+)
 
 # ------------------------------------------------------------------------------
 # EcologicalInterfaces.with_parameters
@@ -192,11 +202,11 @@ const _MPM_MOD_KEYS = (:A, :U, :F, :C,
 EcologicalInterfaces.with_parameters(prob::MPMProblem, ::Nothing) = prob
 
 function EcologicalInterfaces.with_parameters(prob::MPMProblem, m::MatrixProjectionModel)
-    return remake(prob; matrix=m)
+    return remake(prob; matrix = m)
 end
 
 function EcologicalInterfaces.with_parameters(prob::MPMProblem, A::AbstractMatrix)
-    return remake(prob; matrix=Matrix{Float64}(A))
+    return remake(prob; matrix = Matrix{Float64}(A))
 end
 
 function EcologicalInterfaces.with_parameters(prob::MPMProblem, θ::NamedTuple)
@@ -233,7 +243,7 @@ function EcologicalInterfaces.with_parameters(prob::MPMProblem, θ::NamedTuple)
         p = _merge_params(p, extra_nt)
     end
 
-    return remake(prob; matrix=mat, n0=n0, tspan=tspan, p=p)
+    return remake(prob; matrix = mat, n0 = n0, tspan = tspan, p = p)
 end
 
 # ------------------------------------------------------------------------------
@@ -241,8 +251,10 @@ end
 # ------------------------------------------------------------------------------
 
 EcologicalInterfaces.apply_action(prob::MPMProblem, ::Nothing) = prob
-function EcologicalInterfaces.apply_action(prob::MPMProblem,
-                                           ::EcologicalInterfaces.NoIntervention)
+function EcologicalInterfaces.apply_action(
+        prob::MPMProblem,
+        ::EcologicalInterfaces.NoIntervention
+    )
     return prob
 end
 
@@ -251,7 +263,7 @@ function EcologicalInterfaces.apply_action(prob::MPMProblem, f::Function)
     if res isa MPMProblem
         return res
     elseif res isa MatrixProjectionModel || res isa AbstractMatrix
-        return remake(prob; matrix=res)
+        return remake(prob; matrix = res)
     else
         throw(ArgumentError("action function must return an MPMProblem, MatrixProjectionModel, or AbstractMatrix; got $(typeof(res))"))
     end
@@ -290,8 +302,10 @@ function EcologicalInterfaces.apply_action(prob::MPMProblem, action::NamedTuple)
         p = p_act isa NamedTuple ? _merge_params(p, p_act) : p_act
     else
         # Forward any non-matrix/non-state action keys into `p` for custom/DD models
-        handled = (_MPM_MOD_KEYS..., :matrix, :mpm, :supplementation, :supplement, :release,
-                   :n0, :p)
+        handled = (
+            _MPM_MOD_KEYS..., :matrix, :mpm, :supplementation, :supplement, :release,
+            :n0, :p,
+        )
         extra_keys = Tuple(k for k in keys(action) if !(k in handled))
         if !isempty(extra_keys)
             extra_nt = NamedTuple{extra_keys}(Tuple(getfield(action, k) for k in extra_keys))
@@ -299,26 +313,30 @@ function EcologicalInterfaces.apply_action(prob::MPMProblem, action::NamedTuple)
         end
     end
 
-    return remake(prob; matrix=mat, n0=n0, p=p)
+    return remake(prob; matrix = mat, n0 = n0, p = p)
 end
 
 # ------------------------------------------------------------------------------
 # EcologicalInterfaces.simulate
 # ------------------------------------------------------------------------------
 
-function EcologicalInterfaces.simulate(prob::MPMProblem;
-                                       rng::AbstractRNG=Random.default_rng(),
-                                       alg=DirectIteration(),
-                                       kwargs...)
-    return CommonSolve.solve(prob, alg; rng=rng, kwargs...)
+function EcologicalInterfaces.simulate(
+        prob::MPMProblem;
+        rng::AbstractRNG = Random.default_rng(),
+        alg = DirectIteration(),
+        kwargs...
+    )
+    return CommonSolve.solve(prob, alg; rng = rng, kwargs...)
 end
 
 # ------------------------------------------------------------------------------
 # EcologicalInterfaces.outcome
 # ------------------------------------------------------------------------------
 
-const _MPM_RESERVED_OUTCOME_KEYS = (:final_abundance, :total_abundance, :min_abundance,
-                                    :lambda, :growth_rate, :quasi_extinct)
+const _MPM_RESERVED_OUTCOME_KEYS = (
+    :final_abundance, :total_abundance, :min_abundance,
+    :lambda, :growth_rate, :quasi_extinct,
+)
 
 function _mpm_outcome(sol::MPMSolution, stage_names::Vector{Symbol}, threshold::Float64)
     totals = [Float64(sum(u)) for u in sol.u]
@@ -335,7 +353,7 @@ function _mpm_outcome(sol::MPMSolution, stage_names::Vector{Symbol}, threshold::
     end
 
     lam = if sol.eigenanalysis !== nothing && hasproperty(sol.eigenanalysis, :lambda) &&
-             isfinite(sol.eigenanalysis.lambda)
+            isfinite(sol.eigenanalysis.lambda)
         Float64(sol.eigenanalysis.lambda)
     else
         realized_gr
@@ -349,14 +367,16 @@ function _mpm_outcome(sol::MPMSolution, stage_names::Vector{Symbol}, threshold::
     for i in 1:n_st
         nm = i <= length(stage_names) ? stage_names[i] : Symbol("stage_$i")
         if nm in _MPM_RESERVED_OUTCOME_KEYS ||
-           (i > 1 && nm in @view(resolved_names[1:(i - 1)]))
+                (i > 1 && nm in @view(resolved_names[1:(i - 1)]))
             nm = Symbol("stage_", nm)
         end
         resolved_names[i] = nm
     end
 
-    base_keys = (:final_abundance, :total_abundance, :min_abundance,
-                 :lambda, :growth_rate, :quasi_extinct)
+    base_keys = (
+        :final_abundance, :total_abundance, :min_abundance,
+        :lambda, :growth_rate, :quasi_extinct,
+    )
     base_vals = (final_n, total_n, min_n, lam, realized_gr, q_extinct)
     all_keys = (base_keys..., resolved_names...)
     all_vals = (base_vals..., u_final...)
@@ -394,56 +414,79 @@ end
 # EcologicalInterfaces.evaluate_resilience
 # ------------------------------------------------------------------------------
 
-function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.AsymptoticResilience,
-                                                  m::Union{MatrixProjectionModel,MPMProblem,
-                                                           PeriodicMPM})
+function EcologicalInterfaces.evaluate_resilience(
+        def::EcologicalInterfaces.AsymptoticResilience,
+        m::Union{
+            MatrixProjectionModel, MPMProblem,
+            PeriodicMPM,
+        }
+    )
     return EcologicalInterfaces.evaluate_resilience(def, linearise(m))
 end
 
-function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientReactivity,
-                                                  m::Union{MatrixProjectionModel,
-                                                           MPMProblem})
+function EcologicalInterfaces.evaluate_resilience(
+        def::EcologicalInterfaces.TransientReactivity,
+        m::Union{
+            MatrixProjectionModel,
+            MPMProblem,
+        }
+    )
     return EcologicalInterfaces.evaluate_resilience(def, linearise(m))
 end
 
-function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientAttenuation,
-                                                  m::Union{MatrixProjectionModel,
-                                                           MPMProblem};
-                                                  kwargs...)
+function EcologicalInterfaces.evaluate_resilience(
+        def::EcologicalInterfaces.TransientAttenuation,
+        m::Union{
+            MatrixProjectionModel,
+            MPMProblem,
+        };
+        kwargs...
+    )
     return EcologicalInterfaces.evaluate_resilience(def, linearise(m); kwargs...)
 end
 
-function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientInertia,
-                                                  m::MatrixProjectionModel;
-                                                  x0::Union{AbstractVector,Nothing}=nothing)
-    return EcologicalInterfaces.evaluate_resilience(def, linearise(m); x0=x0)
+function EcologicalInterfaces.evaluate_resilience(
+        def::EcologicalInterfaces.TransientInertia,
+        m::MatrixProjectionModel;
+        x0::Union{AbstractVector, Nothing} = nothing
+    )
+    return EcologicalInterfaces.evaluate_resilience(def, linearise(m); x0 = x0)
 end
 
-function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientInertia,
-                                                  prob::MPMProblem;
-                                                  x0::Union{AbstractVector,Nothing}=nothing)
+function EcologicalInterfaces.evaluate_resilience(
+        def::EcologicalInterfaces.TransientInertia,
+        prob::MPMProblem;
+        x0::Union{AbstractVector, Nothing} = nothing
+    )
     v0 = def.mode == :case && x0 === nothing ? prob.n0 : x0
-    return EcologicalInterfaces.evaluate_resilience(def, linearise(prob); x0=v0)
+    return EcologicalInterfaces.evaluate_resilience(def, linearise(prob); x0 = v0)
 end
 
-function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.PersistenceResilience,
-                                                  prob::MPMProblem;
-                                                  n_reps::Int=100,
-                                                  initial_state::Union{Int,Nothing}=nothing,
-                                                  rng::AbstractRNG=Random.default_rng())
+function EcologicalInterfaces.evaluate_resilience(
+        def::EcologicalInterfaces.PersistenceResilience,
+        prob::MPMProblem;
+        n_reps::Int = 100,
+        initial_state::Union{Int, Nothing} = nothing,
+        rng::AbstractRNG = Random.default_rng()
+    )
     horizon_steps = max(1, round(Int, def.horizon))
-    run_prob = remake(prob; tspan=(prob.tspan[1], prob.tspan[1] + horizon_steps))
-    qe = quasi_extinction(run_prob; threshold=def.threshold, n_reps=n_reps,
-                          initial_state=initial_state, rng=rng)
-    return EcologicalInterfaces.ResilienceEstimate(1.0 - qe.prob_extinct,
-                                                   def,
-                                                   :persistence_probability;
-                                                   horizon=Float64(horizon_steps),
-                                                   metadata=(;
-                                                             prob_extinct=qe.prob_extinct,
-                                                             mean_time_to_extinction=qe.mean_time_to_extinction,
-                                                             threshold=def.threshold,
-                                                             n_reps=n_reps,))
+    run_prob = remake(prob; tspan = (prob.tspan[1], prob.tspan[1] + horizon_steps))
+    qe = quasi_extinction(
+        run_prob; threshold = def.threshold, n_reps = n_reps,
+        initial_state = initial_state, rng = rng
+    )
+    return EcologicalInterfaces.ResilienceEstimate(
+        1.0 - qe.prob_extinct,
+        def,
+        :persistence_probability;
+        horizon = Float64(horizon_steps),
+        metadata = (;
+            prob_extinct = qe.prob_extinct,
+            mean_time_to_extinction = qe.mean_time_to_extinction,
+            threshold = def.threshold,
+            n_reps = n_reps,
+        )
+    )
 end
 
 # ------------------------------------------------------------------------------
@@ -453,49 +496,69 @@ end
 function _mpm_ur(prob::MPMProblem)
     M = prob.matrix
     M isa MatrixProjectionModel && return M.U, M.F .+ M.C
-    return throw(ArgumentError("demographic effective_size requires `prob.matrix` to be a MatrixProjectionModel " *
-                               "with a U + F + C decomposition; got $(typeof(M))"))
+    return throw(
+        ArgumentError(
+            "demographic effective_size requires `prob.matrix` to be a MatrixProjectionModel " *
+                "with a U + F + C decomposition; got $(typeof(M))"
+        )
+    )
 end
 
-function EcologicalInterfaces.effective_size(def::EcologicalInterfaces.ProportionalEffectiveSize,
-                                             mpm::MatrixProjectionModel;
-                                             N::Real,
-                                             scope::Symbol=:local,
-                                             ploidy::Int=2)
-    return _demographic_effective_size(def, N; scope=scope, ploidy=ploidy)
+function EcologicalInterfaces.effective_size(
+        def::EcologicalInterfaces.ProportionalEffectiveSize,
+        mpm::MatrixProjectionModel;
+        N::Real,
+        scope::Symbol = :local,
+        ploidy::Int = 2
+    )
+    return _demographic_effective_size(def, N; scope = scope, ploidy = ploidy)
 end
 
-function EcologicalInterfaces.effective_size(def::EcologicalInterfaces.ProportionalEffectiveSize,
-                                             prob::MPMProblem;
-                                             N::Real=sum(prob.n0),
-                                             scope::Symbol=:local,
-                                             ploidy::Int=2)
-    return _demographic_effective_size(def, N; scope=scope, ploidy=ploidy)
+function EcologicalInterfaces.effective_size(
+        def::EcologicalInterfaces.ProportionalEffectiveSize,
+        prob::MPMProblem;
+        N::Real = sum(prob.n0),
+        scope::Symbol = :local,
+        ploidy::Int = 2
+    )
+    return _demographic_effective_size(def, N; scope = scope, ploidy = ploidy)
 end
 
-function EcologicalInterfaces.effective_size(def::Union{EcologicalInterfaces.VarianceEffectiveSize,
-                                                        EcologicalInterfaces.InbreedingEffectiveSize,
-                                                        EcologicalInterfaces.EigenvalueEffectiveSize},
-                                             mpm::MatrixProjectionModel;
-                                             N::Real,
-                                             repro_variance_ratio::Real=1.0,
-                                             scope::Symbol=:local,
-                                             ploidy::Int=2)
-    return _demographic_effective_size(def, mpm.U, mpm.F .+ mpm.C, N;
-                                       repro_variance_ratio=repro_variance_ratio,
-                                       scope=scope, ploidy=ploidy)
+function EcologicalInterfaces.effective_size(
+        def::Union{
+            EcologicalInterfaces.VarianceEffectiveSize,
+            EcologicalInterfaces.InbreedingEffectiveSize,
+            EcologicalInterfaces.EigenvalueEffectiveSize,
+        },
+        mpm::MatrixProjectionModel;
+        N::Real,
+        repro_variance_ratio::Real = 1.0,
+        scope::Symbol = :local,
+        ploidy::Int = 2
+    )
+    return _demographic_effective_size(
+        def, mpm.U, mpm.F .+ mpm.C, N;
+        repro_variance_ratio = repro_variance_ratio,
+        scope = scope, ploidy = ploidy
+    )
 end
 
-function EcologicalInterfaces.effective_size(def::Union{EcologicalInterfaces.VarianceEffectiveSize,
-                                                        EcologicalInterfaces.InbreedingEffectiveSize,
-                                                        EcologicalInterfaces.EigenvalueEffectiveSize},
-                                             prob::MPMProblem;
-                                             N::Real=sum(prob.n0),
-                                             repro_variance_ratio::Real=1.0,
-                                             scope::Symbol=:local,
-                                             ploidy::Int=2)
+function EcologicalInterfaces.effective_size(
+        def::Union{
+            EcologicalInterfaces.VarianceEffectiveSize,
+            EcologicalInterfaces.InbreedingEffectiveSize,
+            EcologicalInterfaces.EigenvalueEffectiveSize,
+        },
+        prob::MPMProblem;
+        N::Real = sum(prob.n0),
+        repro_variance_ratio::Real = 1.0,
+        scope::Symbol = :local,
+        ploidy::Int = 2
+    )
     U, R = _mpm_ur(prob)
-    return _demographic_effective_size(def, U, R, N;
-                                       repro_variance_ratio=repro_variance_ratio,
-                                       scope=scope, ploidy=ploidy)
+    return _demographic_effective_size(
+        def, U, R, N;
+        repro_variance_ratio = repro_variance_ratio,
+        scope = scope, ploidy = ploidy
+    )
 end

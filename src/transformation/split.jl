@@ -14,7 +14,7 @@ If matC is provided, A = U + F + C.
 # Returns
 `MatrixProjectionModel` with decomposition.
 """
-function mpm_split(matA::AbstractMatrix; matC::Union{Nothing,AbstractMatrix}=nothing)
+function mpm_split(matA::AbstractMatrix; matC::Union{Nothing, AbstractMatrix} = nothing)
     n = size(matA, 1)
     U = copy(float.(matA))
     F = zeros(Float64, n, n)

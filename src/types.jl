@@ -43,7 +43,7 @@ so you can use `Matrix`, `SMatrix`, `SparseMatrixCSC`, etc.
 - `stages::Vector{StageClass}`: Stage classification metadata
 - `stage_names::Vector{Symbol}`: Names for each stage
 """
-struct MatrixProjectionModel{T<:Real,M<:AbstractMatrix{T}}
+struct MatrixProjectionModel{T <: Real, M <: AbstractMatrix{T}}
     A::M
     U::M
     F::M
@@ -51,7 +51,7 @@ struct MatrixProjectionModel{T<:Real,M<:AbstractMatrix{T}}
     stages::Vector{StageClass}
     stage_names::Vector{Symbol}
 
-    function MatrixProjectionModel{T,M}(A, U, F, C, stages, stage_names) where {T,M}
+    function MatrixProjectionModel{T, M}(A, U, F, C, stages, stage_names) where {T, M}
         n = size(A, 1)
         size(A, 2) == n || throw(DimensionMismatch("A must be square"))
         size(U) == (n, n) || throw(DimensionMismatch("U must match A dimensions"))
@@ -59,19 +59,23 @@ struct MatrixProjectionModel{T<:Real,M<:AbstractMatrix{T}}
         size(C) == (n, n) || throw(DimensionMismatch("C must match A dimensions"))
         length(stage_names) == n ||
             throw(DimensionMismatch("stage_names length must match matrix dimension"))
-        return new{T,M}(A, U, F, C, stages, stage_names)
+        return new{T, M}(A, U, F, C, stages, stage_names)
     end
 end
 
 # Infer M from the matrix arguments
-function _mpm_construct(A::MA, U::MU, F::MF, C::MC,
-                        stages,
-                        stage_names) where {T,MA<:AbstractMatrix{T},
-                                            MU<:AbstractMatrix{T},
-                                            MF<:AbstractMatrix{T},
-                                            MC<:AbstractMatrix{T}}
+function _mpm_construct(
+        A::MA, U::MU, F::MF, C::MC,
+        stages,
+        stage_names
+    ) where {
+        T, MA <: AbstractMatrix{T},
+        MU <: AbstractMatrix{T},
+        MF <: AbstractMatrix{T},
+        MC <: AbstractMatrix{T},
+    }
     # Use the type of A as the canonical matrix type
-    return MatrixProjectionModel{T,MA}(A, U, F, C, stages, stage_names)
+    return MatrixProjectionModel{T, MA}(A, U, F, C, stages, stage_names)
 end
 
 function _default_stage_names(n)
@@ -79,24 +83,32 @@ function _default_stage_names(n)
 end
 
 # Constructor: full specification (positional stages + stage_names)
-function MatrixProjectionModel(A::MA, U::MU, F::MF, C::MC,
-                               stages::Vector{StageClass},
-                               stage_names::Vector{Symbol}) where {T,
-                                                                   MA<:AbstractMatrix{T},
-                                                                   MU<:AbstractMatrix{T},
-                                                                   MF<:AbstractMatrix{T},
-                                                                   MC<:AbstractMatrix{T}}
+function MatrixProjectionModel(
+        A::MA, U::MU, F::MF, C::MC,
+        stages::Vector{StageClass},
+        stage_names::Vector{Symbol}
+    ) where {
+        T,
+        MA <: AbstractMatrix{T},
+        MU <: AbstractMatrix{T},
+        MF <: AbstractMatrix{T},
+        MC <: AbstractMatrix{T},
+    }
     return _mpm_construct(A, U, F, C, stages, stage_names)
 end
 
 # Constructor: from A + U + F + C (use provided A, don't recompute)
-function MatrixProjectionModel(A::MA, U::MU, F::MF, C::MC;
-                               stages::Vector{StageClass}=StageClass[],
-                               stage_names::Vector{Symbol}=Symbol[]) where {T,
-                                                                            MA<:AbstractMatrix{T},
-                                                                            MU<:AbstractMatrix{T},
-                                                                            MF<:AbstractMatrix{T},
-                                                                            MC<:AbstractMatrix{T}}
+function MatrixProjectionModel(
+        A::MA, U::MU, F::MF, C::MC;
+        stages::Vector{StageClass} = StageClass[],
+        stage_names::Vector{Symbol} = Symbol[]
+    ) where {
+        T,
+        MA <: AbstractMatrix{T},
+        MU <: AbstractMatrix{T},
+        MF <: AbstractMatrix{T},
+        MC <: AbstractMatrix{T},
+    }
     n = size(A, 1)
     if isempty(stage_names)
         stage_names = _default_stage_names(n)
@@ -105,31 +117,43 @@ function MatrixProjectionModel(A::MA, U::MU, F::MF, C::MC;
 end
 
 # Constructor: from U + F + C (compute A = U + F + C)
-function MatrixProjectionModel(U::MU, F::MF, C::MC;
-                               stages::Vector{StageClass}=StageClass[],
-                               stage_names::Vector{Symbol}=Symbol[]) where {T,
-                                                                            MU<:AbstractMatrix{T},
-                                                                            MF<:AbstractMatrix{T},
-                                                                            MC<:AbstractMatrix{T}}
+function MatrixProjectionModel(
+        U::MU, F::MF, C::MC;
+        stages::Vector{StageClass} = StageClass[],
+        stage_names::Vector{Symbol} = Symbol[]
+    ) where {
+        T,
+        MU <: AbstractMatrix{T},
+        MF <: AbstractMatrix{T},
+        MC <: AbstractMatrix{T},
+    }
     A = U .+ F .+ C
-    return MatrixProjectionModel(A, U, F, C; stages=stages, stage_names=stage_names)
+    return MatrixProjectionModel(A, U, F, C; stages = stages, stage_names = stage_names)
 end
 
 # Constructor: from U + F (no clonal, C = 0)
-function MatrixProjectionModel(U::MU, F::MF;
-                               stages::Vector{StageClass}=StageClass[],
-                               stage_names::Vector{Symbol}=Symbol[]) where {T,
-                                                                            MU<:AbstractMatrix{T},
-                                                                            MF<:AbstractMatrix{T}}
+function MatrixProjectionModel(
+        U::MU, F::MF;
+        stages::Vector{StageClass} = StageClass[],
+        stage_names::Vector{Symbol} = Symbol[]
+    ) where {
+        T,
+        MU <: AbstractMatrix{T},
+        MF <: AbstractMatrix{T},
+    }
     C = zero(U)
-    return MatrixProjectionModel(U, F, C; stages=stages, stage_names=stage_names)
+    return MatrixProjectionModel(U, F, C; stages = stages, stage_names = stage_names)
 end
 
 # Constructor: from A only (U=A, F=0, C=0 — unknown decomposition)
-function MatrixProjectionModel(A::MA;
-                               stages::Vector{StageClass}=StageClass[],
-                               stage_names::Vector{Symbol}=Symbol[]) where {T,
-                                                                            MA<:AbstractMatrix{T}}
+function MatrixProjectionModel(
+        A::MA;
+        stages::Vector{StageClass} = StageClass[],
+        stage_names::Vector{Symbol} = Symbol[]
+    ) where {
+        T,
+        MA <: AbstractMatrix{T},
+    }
     U = copy(A)
     F = zero(A)
     C = zero(A)
@@ -141,25 +165,35 @@ function MatrixProjectionModel(A::MA;
 end
 
 # Constructor: from survival and fecundity vectors (Leslie matrix → always Matrix{T})
-function MatrixProjectionModel(survival::AbstractVector{T}, fecundity::AbstractVector{T};
-                               stages::Vector{StageClass}=StageClass[],
-                               stage_names::Vector{Symbol}=Symbol[]) where {T<:Real}
+function MatrixProjectionModel(
+        survival::AbstractVector{T}, fecundity::AbstractVector{T};
+        stages::Vector{StageClass} = StageClass[],
+        stage_names::Vector{Symbol} = Symbol[]
+    ) where {T <: Real}
     mpm = make_leslie_mpm(survival, fecundity)
     resolved_stage_names = isempty(stage_names) ? mpm.stage_names : stage_names
-    return MatrixProjectionModel(mpm.A, mpm.U, mpm.F, mpm.C;
-                                 stages=stages, stage_names=resolved_stage_names)
+    return MatrixProjectionModel(
+        mpm.A, mpm.U, mpm.F, mpm.C;
+        stages = stages, stage_names = resolved_stage_names
+    )
 end
 
 # Type promotion constructors (produce Matrix{T})
-function MatrixProjectionModel(A::AbstractMatrix, U::AbstractMatrix,
-                               F::AbstractMatrix, C::AbstractMatrix; kwargs...)
+function MatrixProjectionModel(
+        A::AbstractMatrix, U::AbstractMatrix,
+        F::AbstractMatrix, C::AbstractMatrix; kwargs...
+    )
     T = promote_type(eltype(A), eltype(U), eltype(F), eltype(C))
-    return MatrixProjectionModel(Matrix{T}(A), Matrix{T}(U), Matrix{T}(F), Matrix{T}(C);
-                                 kwargs...)
+    return MatrixProjectionModel(
+        Matrix{T}(A), Matrix{T}(U), Matrix{T}(F), Matrix{T}(C);
+        kwargs...
+    )
 end
 
-function MatrixProjectionModel(U::AbstractMatrix, F::AbstractMatrix,
-                               C::AbstractMatrix; kwargs...)
+function MatrixProjectionModel(
+        U::AbstractMatrix, F::AbstractMatrix,
+        C::AbstractMatrix; kwargs...
+    )
     T = promote_type(eltype(U), eltype(F), eltype(C))
     return MatrixProjectionModel(Matrix{T}(U), Matrix{T}(F), Matrix{T}(C); kwargs...)
 end
@@ -188,13 +222,13 @@ end
 # Number of stages
 n_stages(m::MatrixProjectionModel) = size(m.A, 1)
 
-function Base.show(io::IO, m::MatrixProjectionModel{T,M}) where {T,M}
+function Base.show(io::IO, m::MatrixProjectionModel{T, M}) where {T, M}
     n = n_stages(m)
     mname = M === Matrix{T} ? "$T" : "$T, $M"
     return print(io, "MatrixProjectionModel{$mname} ($n stages)")
 end
 
-function Base.show(io::IO, ::MIME"text/plain", m::MatrixProjectionModel{T,M}) where {T,M}
+function Base.show(io::IO, ::MIME"text/plain", m::MatrixProjectionModel{T, M}) where {T, M}
     n = n_stages(m)
     mname = M === Matrix{T} ? "$T" : "$T, $M"
     println(io, "MatrixProjectionModel{$mname} with $n stages:")

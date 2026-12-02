@@ -2,17 +2,19 @@
 Quality flag checks for COMPADRE/COMADRE databases (`cdb_flag`).
 """
 
-const _ALL_CDB_CHECKS = Symbol[:check_NA_A,
-                               :check_NA_U,
-                               :check_NA_F,
-                               :check_NA_C,
-                               :check_zero_U,
-                               :check_singular_U,
-                               :check_component_sum,
-                               :check_ergodic,
-                               :check_irreducible,
-                               :check_primitive,
-                               :check_surv_gte_1]
+const _ALL_CDB_CHECKS = Symbol[
+    :check_NA_A,
+    :check_NA_U,
+    :check_NA_F,
+    :check_NA_C,
+    :check_zero_U,
+    :check_singular_U,
+    :check_component_sum,
+    :check_ergodic,
+    :check_irreducible,
+    :check_primitive,
+    :check_surv_gte_1,
+]
 
 _has_na(M::AbstractMatrix) = any(x -> ismissing(x) || (x isa AbstractFloat && isnan(x)), M)
 
@@ -35,9 +37,11 @@ When `return_db=true` (default, matching `Rcompadre::cdb_flag`), returns a new
 [`CompadreDB`](@ref) with the flag columns attached to `cdb.data`. When
 `return_db=false`, returns only the `DataFrame` of flag columns.
 """
-function MPM.cdb_flag(cdb::CompadreDB;
-                      checks::AbstractVector{Symbol}=_ALL_CDB_CHECKS,
-                      return_db::Bool=true)
+function MPM.cdb_flag(
+        cdb::CompadreDB;
+        checks::AbstractVector{Symbol} = _ALL_CDB_CHECKS,
+        return_db::Bool = true
+    )
     for chk in checks
         chk in _ALL_CDB_CHECKS ||
             throw(ArgumentError("Unknown quality check :$chk. Valid checks: $(_ALL_CDB_CHECKS)"))
@@ -77,7 +81,7 @@ function MPM.cdb_flag(cdb::CompadreDB;
                     col[i] = false
                 else
                     col[i] = maximum(abs.(cm.matA .- (cm.matU .+ cm.matF .+ cm.matC))) <=
-                             1e-6
+                        1.0e-6
                 end
             elseif chk === :check_ergodic
                 col[i] = !na_A && _safe_mat_prop(MPM.is_ergodic, cm.matA)
@@ -87,7 +91,7 @@ function MPM.cdb_flag(cdb::CompadreDB;
                 col[i] = !na_A && _safe_mat_prop(MPM.is_primitive, cm.matA)
             elseif chk === :check_surv_gte_1
                 col[i] = !na_U &&
-                         any(j -> sum(@view cm.matU[:, j]) >= 1.0, axes(cm.matU, 2))
+                    any(j -> sum(@view cm.matU[:, j]) >= 1.0, axes(cm.matU, 2))
             end
         end
         flags[!, chk] = col

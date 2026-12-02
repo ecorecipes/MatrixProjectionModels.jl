@@ -29,4 +29,6 @@ using Statistics
     include("test_ecological_interfaces.jl")
     include("test_compadre_ext.jl")
     include("test_b5_features.jl")
+    include("test_aqua.jl")
+    include("test_jet.jl")
 end

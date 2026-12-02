@@ -20,7 +20,7 @@ A single transition supplement specification.
 - `type`: `:overwrite` (replace element), `:multiplier` (multiply existing),
           or `:add` (add to existing)
 """
-struct TransitionSupplement{V<:Real}
+struct TransitionSupplement{V <: Real}
     from::Int
     to::Int
     value::V
@@ -68,10 +68,12 @@ supplement!(A;
 )
 ```
 """
-function supplement!(A::AbstractMatrix;
-                     overwrites::AbstractVector{<:Pair}=Pair{Tuple{Int,Int},Float64}[],
-                     multipliers::AbstractVector{<:Pair}=Pair{Tuple{Int,Int},Float64}[],
-                     additions::AbstractVector{<:Pair}=Pair{Tuple{Int,Int},Float64}[])
+function supplement!(
+        A::AbstractMatrix;
+        overwrites::AbstractVector{<:Pair} = Pair{Tuple{Int, Int}, Float64}[],
+        multipliers::AbstractVector{<:Pair} = Pair{Tuple{Int, Int}, Float64}[],
+        additions::AbstractVector{<:Pair} = Pair{Tuple{Int, Int}, Float64}[]
+    )
     specs = TransitionSupplement[]
     for ((to, from), val) in overwrites
         push!(specs, TransitionSupplement(from, to, Float64(val), :overwrite))

@@ -21,7 +21,7 @@ lx[x] is the probability of surviving from the start stage to age x.
 # Returns
 Vector of survivorship values, starting with lx[1] = 1.0.
 """
-function mpm_to_lx(matU::AbstractMatrix; start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
+function mpm_to_lx(matU::AbstractMatrix; start::Int = 1, xmax::Int = 1000, lx_crit::Real = 0.01)
     n = size(matU, 1)
     _validate_start(start, n)
 
@@ -50,8 +50,8 @@ end
 
 Age-specific survival probability: px[x] = lx[x+1] / lx[x].
 """
-function mpm_to_px(matU::AbstractMatrix; start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
-    lx = mpm_to_lx(matU; start=start, xmax=xmax, lx_crit=lx_crit)
+function mpm_to_px(matU::AbstractMatrix; start::Int = 1, xmax::Int = 1000, lx_crit::Real = 0.01)
+    lx = mpm_to_lx(matU; start = start, xmax = xmax, lx_crit = lx_crit)
     return lx_to_px(lx)
 end
 
@@ -60,8 +60,8 @@ end
 
 Age-specific hazard rate: hx[x] = -log(px[x]).
 """
-function mpm_to_hx(matU::AbstractMatrix; start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
-    lx = mpm_to_lx(matU; start=start, xmax=xmax, lx_crit=lx_crit)
+function mpm_to_hx(matU::AbstractMatrix; start::Int = 1, xmax::Int = 1000, lx_crit::Real = 0.01)
+    lx = mpm_to_lx(matU; start = start, xmax = xmax, lx_crit = lx_crit)
     return lx_to_hx(lx)
 end
 
@@ -74,12 +74,14 @@ matR is the reproductive matrix (F + C, or just F).
 
 mx[x] = expected reproduction at age x, conditional on being alive.
 """
-function mpm_to_mx(matU::AbstractMatrix, matR::AbstractMatrix;
-                   start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
+function mpm_to_mx(
+        matU::AbstractMatrix, matR::AbstractMatrix;
+        start::Int = 1, xmax::Int = 1000, lx_crit::Real = 0.01
+    )
     n = size(matU, 1)
     _validate_start(start, n)
 
-    lx = mpm_to_lx(matU; start=start, xmax=xmax, lx_crit=lx_crit)
+    lx = mpm_to_lx(matU; start = start, xmax = xmax, lx_crit = lx_crit)
     nages = length(lx)
 
     mx = zeros(nages)
@@ -111,12 +113,14 @@ NamedTuple (x, lx, px, hx, mx) where:
 - hx: hazard rate
 - mx: age-specific reproduction
 """
-function mpm_to_table(matU::AbstractMatrix, matR::AbstractMatrix;
-                      start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
-    lx = mpm_to_lx(matU; start=start, xmax=xmax, lx_crit=lx_crit)
+function mpm_to_table(
+        matU::AbstractMatrix, matR::AbstractMatrix;
+        start::Int = 1, xmax::Int = 1000, lx_crit::Real = 0.01
+    )
+    lx = mpm_to_lx(matU; start = start, xmax = xmax, lx_crit = lx_crit)
     px = lx_to_px(lx)
     hx = lx_to_hx(lx)
-    mx = mpm_to_mx(matU, matR; start=start, xmax=xmax, lx_crit=lx_crit)
+    mx = mpm_to_mx(matU, matR; start = start, xmax = xmax, lx_crit = lx_crit)
 
     # Align lengths (mx may differ slightly)
     nages = length(lx)
@@ -127,5 +131,5 @@ function mpm_to_table(matU::AbstractMatrix, matR::AbstractMatrix;
     end
 
     x = collect(0:(nages - 1))
-    return (x=x, lx=lx, px=px, hx=hx, mx=mx)
+    return (x = x, lx = lx, px = px, hx = hx, mx = mx)
 end

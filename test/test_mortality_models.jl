@@ -42,8 +42,8 @@
 
     @testset "model_survival" begin
         m = GompertzMortality(0.01, 0.1)
-        result = model_survival(m; truncate=0.01)
-        @test result.lx[1] ≈ 1.0 atol=0.1  # Approximately 1 at age 0
+        result = model_survival(m; truncate = 0.01)
+        @test result.lx[1] ≈ 1.0 atol = 0.1  # Approximately 1 at age 0
         @test result.lx[end] < 0.01 + 0.01  # Truncated
         @test length(result.x) == length(result.hx) == length(result.lx)
         @test length(result.px) == length(result.lx)

@@ -7,7 +7,7 @@ CommonSolve.solve dispatches for MPMProblem → MPMSolution.
 
 Result of solving or projecting an [`MPMProblem`](@ref) or [`PeriodicMPM`](@ref).
 """
-struct MPMSolution{T,U,K,E} <: AbstractProjectionSolution
+struct MPMSolution{T, U, K, E} <: AbstractProjectionSolution
     t::T                         # Time steps
     u::U                         # Population states at each time step
     kernel_matrices::K           # Matrix or vector of matrices used
@@ -43,7 +43,7 @@ end
 
 # --- Main solve dispatch ---
 
-function CommonSolve.solve(prob::MPMProblem, alg::EigenAnalysis=EigenAnalysis(); kwargs...)
+function CommonSolve.solve(prob::MPMProblem, alg::EigenAnalysis = EigenAnalysis(); kwargs...)
     A = _get_matrix(prob)
     ea = eigenanalysis_full(A)
     u = [copy(prob.n0)]
@@ -64,8 +64,10 @@ _is_lagged_matrix(m) = false
 
 # --- Deterministic, density-independent ---
 
-function _solve(::AbstractMPMStructure, ::DensityIndependent, ::Deterministic,
-                prob::MPMProblem, ::DirectIteration; kwargs...)
+function _solve(
+        ::AbstractMPMStructure, ::DensityIndependent, ::Deterministic,
+        prob::MPMProblem, ::DirectIteration; kwargs...
+    )
     A = _get_matrix(prob)
     t0, tf = prob.tspan
     n_steps = tf - t0
@@ -83,7 +85,7 @@ function _solve(::AbstractMPMStructure, ::DensityIndependent, ::Deterministic,
         if prob.normalize && n_total > 0
             u_new ./= n_total
         end
-        u[t+1] = copy(u_new)
+        u[t + 1] = copy(u_new)
     end
 
     ts = collect(t0:tf)
@@ -93,8 +95,10 @@ end
 
 # --- Density-dependent ---
 
-function _solve(::AbstractMPMStructure, ::DensityDependent, ::Deterministic,
-                prob::MPMProblem, ::DirectIteration; kwargs...)
+function _solve(
+        ::AbstractMPMStructure, ::DensityDependent, ::Deterministic,
+        prob::MPMProblem, ::DirectIteration; kwargs...
+    )
     t0, tf = prob.tspan
     n_steps = tf - t0
 
@@ -114,7 +118,7 @@ function _solve(::AbstractMPMStructure, ::DensityDependent, ::Deterministic,
         if prob.normalize && n_total > 0
             u_new ./= n_total
         end
-        u[t+1] = u_new
+        u[t + 1] = u_new
     end
 
     ts = collect(t0:tf)
@@ -123,10 +127,12 @@ end
 
 # --- Stochastic kernel resampled ---
 
-function _solve(::AbstractMPMStructure, ::DensityIndependent, ::StochasticKernelResampled,
-                prob::MPMProblem, ::DirectIteration;
-                rng::AbstractRNG=Random.default_rng(), kernel_seq=nothing,
-                initial_state::Union{Int,Symbol,Nothing}=nothing, kwargs...)
+function _solve(
+        ::AbstractMPMStructure, ::DensityIndependent, ::StochasticKernelResampled,
+        prob::MPMProblem, ::DirectIteration;
+        rng::AbstractRNG = Random.default_rng(), kernel_seq = nothing,
+        initial_state::Union{Int, Symbol, Nothing} = nothing, kwargs...
+    )
     t0, tf = prob.tspan
     n_steps = tf - t0
 
@@ -140,8 +146,10 @@ function _solve(::AbstractMPMStructure, ::DensityIndependent, ::StochasticKernel
     if kernel_seq === nothing && prob.env_state isa MarkovEnvironment
         length(As) == prob.env_state.n_environments ||
             throw(ArgumentError("Number of matrices ($(length(As))) must match env.n_environments ($(prob.env_state.n_environments))"))
-        kernel_seq = simulate_environments(rng, prob.env_state, n_steps;
-                                           initial_state=initial_state)
+        kernel_seq = simulate_environments(
+            rng, prob.env_state, n_steps;
+            initial_state = initial_state
+        )
     end
 
     u = Vector{Vector{Float64}}(undef, n_steps + 1)
@@ -160,7 +168,7 @@ function _solve(::AbstractMPMStructure, ::DensityIndependent, ::StochasticKernel
         if prob.normalize && n_total > 0
             u_new ./= n_total
         end
-        u[t+1] = u_new
+        u[t + 1] = u_new
     end
 
     ts = collect(t0:tf)
@@ -169,24 +177,30 @@ end
 
 # --- Demographic stochasticity (finite-population integer counts) ---
 
-function _solve(::AbstractMPMStructure, ::DensityIndependent, ::Demographic,
-                prob::MPMProblem, ::DirectIteration;
-                rng::AbstractRNG=Random.default_rng(), kwargs...)
+function _solve(
+        ::AbstractMPMStructure, ::DensityIndependent, ::Demographic,
+        prob::MPMProblem, ::DirectIteration;
+        rng::AbstractRNG = Random.default_rng(), kwargs...
+    )
     mpm = prob.matrix
     mpm isa MatrixProjectionModel ||
-        error("Demographic solve requires `matrix` to be a MatrixProjectionModel with an " *
-              "A = U + F + C decomposition; got $(typeof(mpm)). Build one with " *
-              "MatrixProjectionModel(U, F[, C]).")
+        error(
+        "Demographic solve requires `matrix` to be a MatrixProjectionModel with an " *
+            "A = U + F + C decomposition; got $(typeof(mpm)). Build one with " *
+            "MatrixProjectionModel(U, F[, C])."
+    )
     U = mpm.U
     FC = mpm.F .+ mpm.C
 
     # Survival/movement columns must be sub-stochastic for the multinomial draw.
     for j in axes(U, 2)
         s = sum(@view U[:, j])
-        s <= 1 + 1e-8 ||
-            error("Demographic solve requires sub-stochastic survival columns; column $j " *
-                  "of U sums to $s > 1. Supply a proper U (survival/growth) / F (fecundity) " *
-                  "decomposition rather than folding fecundity into U.")
+        s <= 1 + 1.0e-8 ||
+            error(
+            "Demographic solve requires sub-stochastic survival columns; column $j " *
+                "of U sums to $s > 1. Supply a proper U (survival/growth) / F (fecundity) " *
+                "decomposition rather than folding fecundity into U."
+        )
     end
 
     t0, tf = prob.tspan
@@ -221,11 +235,13 @@ population sizes (directly consumable by `quasi_extinction`) and `sols` is the
 vector of individual `MPMSolution`s. If `prob` is not already a `Demographic`
 problem it is `remake`d as one.
 """
-function demographic_ensemble(prob::MPMProblem; n_reps::Int=100,
-                              rng::AbstractRNG=Random.default_rng())
+function demographic_ensemble(
+        prob::MPMProblem; n_reps::Int = 100,
+        rng::AbstractRNG = Random.default_rng()
+    )
     dprob = prob.stochasticity isa Demographic ? prob :
-            remake(prob; stochasticity=Demographic())
-    sols = [solve(dprob, DirectIteration(); rng=rng) for _ in 1:n_reps]
+        remake(prob; stochasticity = Demographic())
+    sols = [solve(dprob, DirectIteration(); rng = rng) for _ in 1:n_reps]
     n_time = length(sols[1].t)
     totals = Matrix{Float64}(undef, n_time, n_reps)
     for (r, s) in enumerate(sols)
@@ -238,11 +254,13 @@ end
 
 # --- Stochastic parameter resampled ---
 
-function _solve(::AbstractMPMStructure, ::DensityIndependent,
-                ::StochasticParameterResampled,
-                prob::MPMProblem, ::DirectIteration;
-                rng::AbstractRNG=Random.default_rng(),
-                initial_state::Union{Int,Symbol,Nothing}=nothing, kwargs...)
+function _solve(
+        ::AbstractMPMStructure, ::DensityIndependent,
+        ::StochasticParameterResampled,
+        prob::MPMProblem, ::DirectIteration;
+        rng::AbstractRNG = Random.default_rng(),
+        initial_state::Union{Int, Symbol, Nothing} = nothing, kwargs...
+    )
     t0, tf = prob.tspan
     n_steps = tf - t0
 
@@ -252,9 +270,11 @@ function _solve(::AbstractMPMStructure, ::DensityIndependent,
     matrices = Matrix{Float64}[]
 
     env_seq = prob.env_state isa MarkovEnvironment ?
-              simulate_environments(rng, prob.env_state, n_steps;
-                                    initial_state=initial_state) :
-              nothing
+        simulate_environments(
+            rng, prob.env_state, n_steps;
+            initial_state = initial_state
+        ) :
+        nothing
 
     for t in 1:n_steps
         params = env_seq !== nothing ? env_seq[t] : prob.env_state(rng, t0 + t - 1)
@@ -270,7 +290,7 @@ function _solve(::AbstractMPMStructure, ::DensityIndependent,
         if prob.normalize && n_total > 0
             u_new ./= n_total
         end
-        u[t+1] = u_new
+        u[t + 1] = u_new
     end
 
     ts = collect(t0:tf)
@@ -279,103 +299,137 @@ end
 
 # --- High-level project / stoch_lambda / quasi_extinction dispatches ---
 
-function StructuredPopulationCore.project(prob::MPMProblem;
-                                          rng::AbstractRNG=Random.default_rng(),
-                                          kwargs...)
-    return CommonSolve.solve(prob, DirectIteration(); rng=rng, kwargs...)
+function StructuredPopulationCore.project(
+        prob::MPMProblem;
+        rng::AbstractRNG = Random.default_rng(),
+        kwargs...
+    )
+    return CommonSolve.solve(prob, DirectIteration(); rng = rng, kwargs...)
 end
 
-function StructuredPopulationCore.project(mpm::MatrixProjectionModel, n0::AbstractVector,
-                                          n_steps::Int; normalize::Bool=false)
-    return project(mpm.A, n0, n_steps; normalize=normalize)
+function StructuredPopulationCore.project(
+        mpm::MatrixProjectionModel, n0::AbstractVector,
+        n_steps::Int; normalize::Bool = false
+    )
+    return project(mpm.A, n0, n_steps; normalize = normalize)
 end
 
-function StructuredPopulationCore.project(mpms::AbstractVector{<:MatrixProjectionModel},
-                                          env::MarkovEnvironment, n0::AbstractVector,
-                                          tspan::Int; n_reps::Int=1,
-                                          initial_state::Union{Int,Symbol,Nothing}=nothing,
-                                          rng::AbstractRNG=Random.default_rng())
-    return project_markov(rng, [m.A for m in mpms], env, n0, tspan;
-                          n_reps=n_reps, initial_state=initial_state)
+function StructuredPopulationCore.project(
+        mpms::AbstractVector{<:MatrixProjectionModel},
+        env::MarkovEnvironment, n0::AbstractVector,
+        tspan::Int; n_reps::Int = 1,
+        initial_state::Union{Int, Symbol, Nothing} = nothing,
+        rng::AbstractRNG = Random.default_rng()
+    )
+    return project_markov(
+        rng, [m.A for m in mpms], env, n0, tspan;
+        n_reps = n_reps, initial_state = initial_state
+    )
 end
 
-function StructuredPopulationCore.stochastic_growth_rate(mpms::AbstractVector{<:MatrixProjectionModel};
-                                                         n_steps::Int=10000,
-                                                         burn_in::Int=1000,
-                                                         rng::AbstractRNG=Random.default_rng())
-    return stochastic_growth_rate([m.A for m in mpms];
-                                  n_steps=n_steps, burn_in=burn_in, rng=rng)
+function StructuredPopulationCore.stochastic_growth_rate(
+        mpms::AbstractVector{<:MatrixProjectionModel};
+        n_steps::Int = 10000,
+        burn_in::Int = 1000,
+        rng::AbstractRNG = Random.default_rng()
+    )
+    return stochastic_growth_rate(
+        [m.A for m in mpms];
+        n_steps = n_steps, burn_in = burn_in, rng = rng
+    )
 end
 
-function StructuredPopulationCore.stochastic_growth_rate(mpms::AbstractVector{<:MatrixProjectionModel},
-                                                         env::MarkovEnvironment;
-                                                         n_steps::Int=10000,
-                                                         burn_in::Int=1000,
-                                                         initial_state::Union{Int,Symbol,
-                                                                              Nothing}=nothing,
-                                                         rng::AbstractRNG=Random.default_rng())
-    return stochastic_growth_rate([m.A for m in mpms], env;
-                                  n_steps=n_steps, burn_in=burn_in,
-                                  initial_state=initial_state, rng=rng)
+function StructuredPopulationCore.stochastic_growth_rate(
+        mpms::AbstractVector{<:MatrixProjectionModel},
+        env::MarkovEnvironment;
+        n_steps::Int = 10000,
+        burn_in::Int = 1000,
+        initial_state::Union{
+            Int, Symbol,
+            Nothing,
+        } = nothing,
+        rng::AbstractRNG = Random.default_rng()
+    )
+    return stochastic_growth_rate(
+        [m.A for m in mpms], env;
+        n_steps = n_steps, burn_in = burn_in,
+        initial_state = initial_state, rng = rng
+    )
 end
 
-function StructuredPopulationCore.stochastic_growth_rate(prob::MPMProblem;
-                                                         n_steps::Union{Int,Nothing}=nothing,
-                                                         burn_in::Union{Int,Nothing}=nothing,
-                                                         initial_state::Union{Int,Symbol,
-                                                                              Nothing}=nothing,
-                                                         rng::AbstractRNG=Random.default_rng())
+function StructuredPopulationCore.stochastic_growth_rate(
+        prob::MPMProblem;
+        n_steps::Union{Int, Nothing} = nothing,
+        burn_in::Union{Int, Nothing} = nothing,
+        initial_state::Union{
+            Int, Symbol,
+            Nothing,
+        } = nothing,
+        rng::AbstractRNG = Random.default_rng()
+    )
     if prob.stochasticity isa StochasticKernelResampled &&
-       prob.density isa DensityIndependent
+            prob.density isa DensityIndependent
         As = prob.matrix isa AbstractVector{<:MatrixProjectionModel} ?
-             [m.A for m in prob.matrix] : prob.matrix
+            [m.A for m in prob.matrix] : prob.matrix
         steps = something(n_steps, max(prob.tspan[2] - prob.tspan[1], 1000))
         b_in = something(burn_in, div(steps, 10))
         if prob.env_state isa MarkovEnvironment
-            return stochastic_growth_rate(As, prob.env_state;
-                                          n_steps=steps, burn_in=b_in,
-                                          initial_state=initial_state, rng=rng)
+            return stochastic_growth_rate(
+                As, prob.env_state;
+                n_steps = steps, burn_in = b_in,
+                initial_state = initial_state, rng = rng
+            )
         end
-        return stochastic_growth_rate(As; n_steps=steps, burn_in=b_in, rng=rng)
+        return stochastic_growth_rate(As; n_steps = steps, burn_in = b_in, rng = rng)
     end
     run_prob = n_steps === nothing ? prob :
-               remake(prob; tspan=(prob.tspan[1], prob.tspan[1] + n_steps))
-    sol = solve(run_prob, DirectIteration(); rng=rng, initial_state=initial_state)
+        remake(prob; tspan = (prob.tspan[1], prob.tspan[1] + n_steps))
+    sol = solve(run_prob, DirectIteration(); rng = rng, initial_state = initial_state)
     b_in = something(burn_in, div(length(sol.lambdas), 10))
-    return stochastic_growth_rate(sol; burn_in=b_in)
+    return stochastic_growth_rate(sol; burn_in = b_in)
 end
 
-function StructuredPopulationCore.quasi_extinction(prob::MPMProblem;
-                                                   threshold::Real=1.0,
-                                                   n_reps::Int=100,
-                                                   initial_state::Union{Int,Symbol,Nothing}=nothing,
-                                                   rng::AbstractRNG=Random.default_rng())
+function StructuredPopulationCore.quasi_extinction(
+        prob::MPMProblem;
+        threshold::Real = 1.0,
+        n_reps::Int = 100,
+        initial_state::Union{Int, Symbol, Nothing} = nothing,
+        rng::AbstractRNG = Random.default_rng()
+    )
     n_reps >= 1 || throw(ArgumentError("n_reps must be positive, got $n_reps"))
     if prob.stochasticity isa Demographic
-        totals, _ = demographic_ensemble(prob; n_reps=n_reps, rng=rng)
-        return quasi_extinction(totals; threshold=threshold)
+        totals, _ = demographic_ensemble(prob; n_reps = n_reps, rng = rng)
+        return quasi_extinction(totals; threshold = threshold)
     elseif prob.stochasticity isa StochasticKernelResampled &&
-           prob.density isa DensityIndependent &&
-           prob.env_state isa MarkovEnvironment
+            prob.density isa DensityIndependent &&
+            prob.env_state isa MarkovEnvironment
         As = prob.matrix isa AbstractVector{<:MatrixProjectionModel} ?
-             [m.A for m in prob.matrix] : prob.matrix
+            [m.A for m in prob.matrix] : prob.matrix
         tspan = prob.tspan[2] - prob.tspan[1]
-        res = project_markov(rng, As, prob.env_state, prob.n0, tspan;
-                             n_reps=n_reps, initial_state=initial_state)
-        return quasi_extinction(res.trajectories; threshold=threshold)
+        res = project_markov(
+            rng, As, prob.env_state, prob.n0, tspan;
+            n_reps = n_reps, initial_state = initial_state
+        )
+        return quasi_extinction(res.trajectories; threshold = threshold)
     end
-    sols = [solve(prob, DirectIteration(); rng=rng, initial_state=initial_state)
-            for _ in 1:n_reps]
-    return quasi_extinction(sols; threshold=threshold)
+    sols = [
+        solve(prob, DirectIteration(); rng = rng, initial_state = initial_state)
+            for _ in 1:n_reps
+    ]
+    return quasi_extinction(sols; threshold = threshold)
 end
 
-function StructuredPopulationCore.quasi_extinction(mpms::AbstractVector{<:MatrixProjectionModel},
-                                                   env::MarkovEnvironment,
-                                                   n0::AbstractVector, tspan::Int;
-                                                   threshold::Real=1.0, n_reps::Int=100,
-                                                   initial_state::Union{Int,Symbol,Nothing}=nothing,
-                                                   rng::AbstractRNG=Random.default_rng())
-    return quasi_extinction([m.A for m in mpms], env, n0, tspan;
-                            threshold=threshold, n_reps=n_reps,
-                            initial_state=initial_state, rng=rng)
+function StructuredPopulationCore.quasi_extinction(
+        mpms::AbstractVector{<:MatrixProjectionModel},
+        env::MarkovEnvironment,
+        n0::AbstractVector, tspan::Int;
+        threshold::Real = 1.0, n_reps::Int = 100,
+        initial_state::Union{Int, Symbol, Nothing} = nothing,
+        rng::AbstractRNG = Random.default_rng()
+    )
+    return quasi_extinction(
+        [m.A for m in mpms], env, n0, tspan;
+        threshold = threshold, n_reps = n_reps,
+        initial_state = initial_state, rng = rng
+    )
 end

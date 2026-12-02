@@ -24,9 +24,11 @@ Generate a random Lefkovitch (stage-structured) matrix population model.
 # Returns
 `MatrixProjectionModel`
 """
-function rand_lefko_mpm(n_stages::Int, fecundity::AbstractVector{<:Real};
-                        archetype::Int=1,
-                        rng::AbstractRNG=Random.default_rng())
+function rand_lefko_mpm(
+        n_stages::Int, fecundity::AbstractVector{<:Real};
+        archetype::Int = 1,
+        rng::AbstractRNG = Random.default_rng()
+    )
     1 <= archetype <= 4 || throw(ArgumentError("archetype must be 1-4"))
     length(fecundity) == n_stages ||
         throw(ArgumentError("fecundity must have length n_stages"))
@@ -47,7 +49,7 @@ function rand_lefko_mpm(n_stages::Int, fecundity::AbstractVector{<:Real};
     elseif archetype == 2
         # All survival in progression (sub-diagonal)
         for i in 1:(n_stages - 1)
-            U[i+1, i] = stage_survival[i]
+            U[i + 1, i] = stage_survival[i]
         end
         # Last stage: stasis
         U[n_stages, n_stages] = stage_survival[n_stages]
@@ -58,7 +60,7 @@ function rand_lefko_mpm(n_stages::Int, fecundity::AbstractVector{<:Real};
             # Split survival between staying and advancing
             split = rand(rng)
             U[i, i] = stage_survival[i] * split            # stasis
-            U[i+1, i] = stage_survival[i] * (1 - split)    # progression
+            U[i + 1, i] = stage_survival[i] * (1 - split)    # progression
         end
         # Last stage: all stasis
         U[n_stages, n_stages] = stage_survival[n_stages]
@@ -74,14 +76,14 @@ function rand_lefko_mpm(n_stages::Int, fecundity::AbstractVector{<:Real};
             else
                 # Dirichlet(1,1,1) for retrogression, stasis, progression
                 d = rand(rng, Dirichlet(3, 1.0))
-                U[i-1, i] = stage_survival[i] * d[1]  # retrogression
+                U[i - 1, i] = stage_survival[i] * d[1]  # retrogression
                 U[i, i] = stage_survival[i] * d[2]     # stasis
-                U[i+1, i] = stage_survival[i] * d[3]   # progression
+                U[i + 1, i] = stage_survival[i] * d[3]   # progression
             end
         end
         # Last stage: split between retrogression and stasis
         split = rand(rng)
-        U[n_stages-1, n_stages] = stage_survival[n_stages] * split
+        U[n_stages - 1, n_stages] = stage_survival[n_stages] * split
         U[n_stages, n_stages] = stage_survival[n_stages] * (1 - split)
     end
 

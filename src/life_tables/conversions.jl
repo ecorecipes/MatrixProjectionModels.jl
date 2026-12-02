@@ -13,7 +13,7 @@ function lx_to_px(lx::AbstractVector)
     n = length(lx)
     px = zeros(n)
     for i in 1:(n - 1)
-        px[i] = lx[i] > 0 ? lx[i+1] / lx[i] : 0.0
+        px[i] = lx[i] > 0 ? lx[i + 1] / lx[i] : 0.0
     end
     px[n] = 0.0
     return px
@@ -40,7 +40,7 @@ function px_to_lx(px::AbstractVector)
     n = length(px)
     lx = ones(n + 1)
     for i in 1:n
-        lx[i+1] = lx[i] * px[i]
+        lx[i + 1] = lx[i] * px[i]
     end
     return lx
 end
@@ -69,7 +69,7 @@ function hx_to_lx(hx::AbstractVector)
     n = length(hx)
     lx = ones(n + 1)
     for i in 1:n
-        lx[i+1] = lx[i] * exp(-hx[i])
+        lx[i + 1] = lx[i] * exp(-hx[i])
     end
     return lx
 end

@@ -43,8 +43,10 @@ function load_db(db_name)
     if isfile(jld2_path)
         @info "Loading $db_name from JLD2 cache"
         return jldopen(jld2_path, "r") do f
-            (species=f["species"], dims=f["dims"], lambda_R=f["lambda_R"],
-             A=f["A"], U=f["U"], F=f["F"], C=f["C"])
+            (
+                species = f["species"], dims = f["dims"], lambda_R = f["lambda_R"],
+                A = f["A"], U = f["U"], F = f["F"], C = f["C"],
+            )
         end
     end
 
@@ -78,14 +80,16 @@ function load_db(db_name)
     end
 
     mkpath(CACHE_DIR)
-    jldsave(jld2_path; species, dims, lambda_R, A, U, F=Fm, C=Cm)
-    return (species=species, dims=dims, lambda_R=lambda_R, A=A, U=U, F=Fm, C=Cm)
+    jldsave(jld2_path; species, dims, lambda_R, A, U, F = Fm, C = Cm)
+    return (species = species, dims = dims, lambda_R = lambda_R, A = A, U = U, F = Fm, C = Cm)
 end
 
-function select_models(db; n_sample=500)
-    valid = [i for i in 1:length(db.species)
-             if !isnan(db.lambda_R[i]) && 0.1 < db.lambda_R[i] < 10.0 &&
-                2 <= db.dims[i] <= 20]
+function select_models(db; n_sample = 500)
+    valid = [
+        i for i in 1:length(db.species)
+            if !isnan(db.lambda_R[i]) && 0.1 < db.lambda_R[i] < 10.0 &&
+            2 <= db.dims[i] <= 20
+    ]
     return valid[1:min(n_sample, length(valid))]
 end
 
@@ -95,11 +99,11 @@ function full_analysis(A, U, Fm)
     sens = sensitivity(A)
     elas = elasticity(A)
     le = life_expect_mean(U)
-    R0 = net_repro_rate(U, Fm; method=:fundamental)
-    Tg = gen_time(U, Fm; method=:R0)
+    R0 = net_repro_rate(U, Fm; method = :fundamental)
+    Tg = gen_time(U, Fm; method = :R0)
     lo = longevity(U)
     vrs = vr_survival(U)
-    (lambda=lam, le=le, R0=R0, gen_time=Tg, longevity=lo, vr_surv=vrs)
+    return (lambda = lam, le = le, R0 = R0, gen_time = Tg, longevity = lo, vr_surv = vrs)
 end
 
 function run_benchmark(db_name)
@@ -119,7 +123,10 @@ function run_benchmark(db_name)
     # Warmup
     println("Warming up...")
     for i in 1:min(10, length(ids))
-        try; full_analysis(As[i], Us[i], Fs[i]); catch; end
+        try
+            full_analysis(As[i], Us[i], Fs[i])
+        catch
+        end
     end
 
     # --- Batch benchmarks (all models) ---
@@ -128,82 +135,122 @@ function run_benchmark(db_name)
     # Lambda
     b = @benchmark begin
         for i in 1:length($As)
-            try; lambda($As[i]); catch; end
+            try
+                lambda($As[i])
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_lambda = median(b.times) / 1e9
-    @printf("  lambda:         %.4f s  (%d models, %.1f us/model)\n",
-            t_lambda, length(ids), t_lambda / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_lambda = median(b.times) / 1.0e9
+    @printf(
+        "  lambda:         %.4f s  (%d models, %.1f us/model)\n",
+        t_lambda, length(ids), t_lambda / length(ids) * 1.0e6
+    )
 
     # Sensitivity
     b = @benchmark begin
         for i in 1:length($As)
-            try; sensitivity($As[i]); catch; end
+            try
+                sensitivity($As[i])
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_sens = median(b.times) / 1e9
-    @printf("  sensitivity:    %.4f s  (%d models, %.1f us/model)\n",
-            t_sens, length(ids), t_sens / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_sens = median(b.times) / 1.0e9
+    @printf(
+        "  sensitivity:    %.4f s  (%d models, %.1f us/model)\n",
+        t_sens, length(ids), t_sens / length(ids) * 1.0e6
+    )
 
     # Elasticity
     b = @benchmark begin
         for i in 1:length($As)
-            try; elasticity($As[i]); catch; end
+            try
+                elasticity($As[i])
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_elas = median(b.times) / 1e9
-    @printf("  elasticity:     %.4f s  (%d models, %.1f us/model)\n",
-            t_elas, length(ids), t_elas / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_elas = median(b.times) / 1.0e9
+    @printf(
+        "  elasticity:     %.4f s  (%d models, %.1f us/model)\n",
+        t_elas, length(ids), t_elas / length(ids) * 1.0e6
+    )
 
     # Life expectancy
     b = @benchmark begin
         for i in 1:length($Us)
-            try; life_expect_mean($Us[i]); catch; end
+            try
+                life_expect_mean($Us[i])
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_le = median(b.times) / 1e9
-    @printf("  life_expect:    %.4f s  (%d models, %.1f us/model)\n",
-            t_le, length(ids), t_le / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_le = median(b.times) / 1.0e9
+    @printf(
+        "  life_expect:    %.4f s  (%d models, %.1f us/model)\n",
+        t_le, length(ids), t_le / length(ids) * 1.0e6
+    )
 
     # Net reproductive rate
     b = @benchmark begin
         for i in 1:length($Us)
-            try; net_repro_rate($Us[i], $Fs[i]; method=:fundamental); catch; end
+            try
+                net_repro_rate($Us[i], $Fs[i]; method = :fundamental)
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_R0 = median(b.times) / 1e9
-    @printf("  net_repro_rate: %.4f s  (%d models, %.1f us/model)\n",
-            t_R0, length(ids), t_R0 / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_R0 = median(b.times) / 1.0e9
+    @printf(
+        "  net_repro_rate: %.4f s  (%d models, %.1f us/model)\n",
+        t_R0, length(ids), t_R0 / length(ids) * 1.0e6
+    )
 
     # Generation time
     b = @benchmark begin
         for i in 1:length($Us)
-            try; gen_time($Us[i], $Fs[i]; method=:R0); catch; end
+            try
+                gen_time($Us[i], $Fs[i]; method = :R0)
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_gen = median(b.times) / 1e9
-    @printf("  gen_time:       %.4f s  (%d models, %.1f us/model)\n",
-            t_gen, length(ids), t_gen / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_gen = median(b.times) / 1.0e9
+    @printf(
+        "  gen_time:       %.4f s  (%d models, %.1f us/model)\n",
+        t_gen, length(ids), t_gen / length(ids) * 1.0e6
+    )
 
     # Longevity
     b = @benchmark begin
         for i in 1:length($Us)
-            try; longevity($Us[i]); catch; end
+            try
+                longevity($Us[i])
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_long = median(b.times) / 1e9
-    @printf("  longevity:      %.4f s  (%d models, %.1f us/model)\n",
-            t_long, length(ids), t_long / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_long = median(b.times) / 1.0e9
+    @printf(
+        "  longevity:      %.4f s  (%d models, %.1f us/model)\n",
+        t_long, length(ids), t_long / length(ids) * 1.0e6
+    )
 
     # Full pipeline
     b = @benchmark begin
         for i in 1:length($As)
-            try; full_analysis($As[i], $Us[i], $Fs[i]); catch; end
+            try
+                full_analysis($As[i], $Us[i], $Fs[i])
+            catch
+            end
         end
-    end samples=10 evals=1
-    t_full = median(b.times) / 1e9
-    @printf("  full_pipeline:  %.4f s  (%d models, %.1f us/model)\n",
-            t_full, length(ids), t_full / length(ids) * 1e6)
+    end samples = 10 evals = 1
+    t_full = median(b.times) / 1.0e9
+    @printf(
+        "  full_pipeline:  %.4f s  (%d models, %.1f us/model)\n",
+        t_full, length(ids), t_full / length(ids) * 1.0e6
+    )
 
     # --- Single matrix benchmarks (representative sizes) ---
     println("\n--- Single matrix benchmarks (BenchmarkTools @btime) ---")
@@ -215,20 +262,28 @@ function run_benchmark(db_name)
         A = As[i]; U = Us[i]; Fm = Fs[i]
 
         b_lam = @benchmark lambda($A)
-        @printf("  lambda %dx%d:      median=%.1f us  (min=%.1f us)\n",
-                sz, sz, median(b_lam.times)/1e3, minimum(b_lam.times)/1e3)
+        @printf(
+            "  lambda %dx%d:      median=%.1f us  (min=%.1f us)\n",
+            sz, sz, median(b_lam.times) / 1.0e3, minimum(b_lam.times) / 1.0e3
+        )
 
         b_sens = @benchmark sensitivity($A)
-        @printf("  sensitivity %dx%d: median=%.1f us  (min=%.1f us)\n",
-                sz, sz, median(b_sens.times)/1e3, minimum(b_sens.times)/1e3)
+        @printf(
+            "  sensitivity %dx%d: median=%.1f us  (min=%.1f us)\n",
+            sz, sz, median(b_sens.times) / 1.0e3, minimum(b_sens.times) / 1.0e3
+        )
 
         b_full = @benchmark full_analysis($A, $U, $Fm)
-        @printf("  full %dx%d:        median=%.1f us  (min=%.1f us)\n",
-                sz, sz, median(b_full.times)/1e3, minimum(b_full.times)/1e3)
+        @printf(
+            "  full %dx%d:        median=%.1f us  (min=%.1f us)\n",
+            sz, sz, median(b_full.times) / 1.0e3, minimum(b_full.times) / 1.0e3
+        )
     end
 
-    return (n=length(ids), t_lambda=t_lambda, t_sens=t_sens, t_elas=t_elas,
-            t_le=t_le, t_R0=t_R0, t_gen=t_gen, t_long=t_long, t_full=t_full)
+    return (
+        n = length(ids), t_lambda = t_lambda, t_sens = t_sens, t_elas = t_elas,
+        t_le = t_le, t_R0 = t_R0, t_gen = t_gen, t_long = t_long, t_full = t_full,
+    )
 end
 
 # --- Main ---
@@ -249,8 +304,10 @@ println("\n" * "="^60)
 println("SUMMARY")
 println("="^60)
 for (db_name, r) in sort(collect(results))
-    @printf("%-10s  %d models  full_pipeline=%.4fs (%.1f us/model)\n",
-            uppercase(db_name), r.n, r.t_full, r.t_full/r.n * 1e6)
+    @printf(
+        "%-10s  %d models  full_pipeline=%.4fs (%.1f us/model)\n",
+        uppercase(db_name), r.n, r.t_full, r.t_full / r.n * 1.0e6
+    )
 end
 
 # Save for comparison

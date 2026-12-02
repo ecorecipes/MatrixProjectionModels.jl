@@ -17,11 +17,13 @@ independently and measures change in demographic statistic.
 NamedTuple with fields: survival, growth, shrinkage, stasis, fecundity, clonality.
 Each is a scalar (mean sensitivity/elasticity across stages).
 """
-function perturb_vr(matU::AbstractMatrix, matF::AbstractMatrix;
-                    pert::Real=1e-6,
-                    type::Symbol=:sensitivity,
-                    demog_stat::Function=lambda,
-                    matC::Union{Nothing,AbstractMatrix}=nothing)
+function perturb_vr(
+        matU::AbstractMatrix, matF::AbstractMatrix;
+        pert::Real = 1.0e-6,
+        type::Symbol = :sensitivity,
+        demog_stat::Function = lambda,
+        matC::Union{Nothing, AbstractMatrix} = nothing
+    )
     n = size(matU, 1)
     C = matC === nothing ? zeros(n, n) : matC
     A = matU .+ matF .+ C
@@ -60,10 +62,12 @@ function perturb_vr(matU::AbstractMatrix, matF::AbstractMatrix;
         shrinkage_mat[i, j] = matU[i, j]
     end
 
-    return (survival=_perturb_component(matU, A),
-            growth=_perturb_component(growth_mat, A),
-            shrinkage=_perturb_component(shrinkage_mat, A),
-            stasis=_perturb_component(stasis_mat, A),
-            fecundity=_perturb_component(matF, A),
-            clonality=_perturb_component(C, A))
+    return (
+        survival = _perturb_component(matU, A),
+        growth = _perturb_component(growth_mat, A),
+        shrinkage = _perturb_component(shrinkage_mat, A),
+        stasis = _perturb_component(stasis_mat, A),
+        fecundity = _perturb_component(matF, A),
+        clonality = _perturb_component(C, A),
+    )
 end

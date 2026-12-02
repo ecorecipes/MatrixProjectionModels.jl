@@ -15,11 +15,13 @@ Returns separate sensitivity/elasticity matrices for U, F, and C components.
 # Returns
 NamedTuple (U, F, C) of perturbation matrices.
 """
-function perturb_trans(matU::AbstractMatrix, matF::AbstractMatrix;
-                       pert::Real=1e-6,
-                       type::Symbol=:sensitivity,
-                       demog_stat::Function=lambda,
-                       matC::Union{Nothing,AbstractMatrix}=nothing)
+function perturb_trans(
+        matU::AbstractMatrix, matF::AbstractMatrix;
+        pert::Real = 1.0e-6,
+        type::Symbol = :sensitivity,
+        demog_stat::Function = lambda,
+        matC::Union{Nothing, AbstractMatrix} = nothing
+    )
     n = size(matU, 1)
     C = matC === nothing ? zeros(n, n) : matC
     A = matU .+ matF .+ C
@@ -45,5 +47,5 @@ function perturb_trans(matU::AbstractMatrix, matF::AbstractMatrix;
         return result
     end
 
-    return (U=_perturb_mat(matU), F=_perturb_mat(matF), C=_perturb_mat(C))
+    return (U = _perturb_mat(matU), F = _perturb_mat(matF), C = _perturb_mat(C))
 end

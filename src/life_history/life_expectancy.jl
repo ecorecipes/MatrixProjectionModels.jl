@@ -11,7 +11,7 @@ Computed from the fundamental matrix ``N = (I - U)^{-1}``, where `N[i, j]` is th
 expected time spent in stage `i` starting from stage `j` (column `j`), so total mean
 life expectancy is `sum(@view N[:, start])`.
 """
-function life_expect_mean(matU::AbstractMatrix; start::Int=1)
+function life_expect_mean(matU::AbstractMatrix; start::Int = 1)
     n = size(matU, 1)
     _validate_start(start, n)
 
@@ -30,7 +30,7 @@ Uses the Caswell (2001) fundamental-matrix identity on column `start` of ``N = (
 ``\\operatorname{Var}(\\eta_j) = 2 \\sum_i (N^2)_{i, j} - \\mu_j - \\mu_j^2``,
 where ``\\mu_j = \\sum_i N_{i, j}`` is the mean life expectancy from stage ``j``.
 """
-function life_expect_var(matU::AbstractMatrix; start::Int=1)
+function life_expect_var(matU::AbstractMatrix; start::Int = 1)
     n = size(matU, 1)
     _validate_start(start, n)
 

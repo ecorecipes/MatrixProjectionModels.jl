@@ -17,13 +17,15 @@ fecundity values.
 # Returns
 `MatrixProjectionModel` with Leslie structure.
 """
-function make_leslie_mpm(survival::AbstractVector{<:Real},
-                         fecundity::AbstractVector{<:Real};
-                         split::Bool=true)
+function make_leslie_mpm(
+        survival::AbstractVector{<:Real},
+        fecundity::AbstractVector{<:Real};
+        split::Bool = true
+    )
     n = length(fecundity)
     ns = length(survival)
     (ns == n - 1 || ns == n) ||
-        throw(ArgumentError("survival must have length $(n-1) or $n, got $ns"))
+        throw(ArgumentError("survival must have length $(n - 1) or $n, got $ns"))
 
     T = promote_type(eltype(survival), eltype(fecundity))
     A = zeros(T, n, n)
@@ -35,7 +37,7 @@ function make_leslie_mpm(survival::AbstractVector{<:Real},
 
     # Survival on sub-diagonal
     for i in 1:min(ns, n - 1)
-        U[i+1, i] = survival[i]
+        U[i + 1, i] = survival[i]
     end
 
     A .= U .+ F
@@ -53,12 +55,14 @@ end
 Construct a Leslie MPM from mortality and fecundity models.
 Number of stages is determined by truncation of survivorship (lx < truncate).
 """
-function make_leslie_mpm(mortality_model::AbstractMortalityModel,
-                         fecundity_model::AbstractFecundityModel;
-                         n_stages::Union{Nothing,Int}=nothing,
-                         truncate::Real=0.01)
-    surv = model_survival(mortality_model; truncate=truncate)
-    fec = model_fecundity(fecundity_model; ages=surv.x)
+function make_leslie_mpm(
+        mortality_model::AbstractMortalityModel,
+        fecundity_model::AbstractFecundityModel;
+        n_stages::Union{Nothing, Int} = nothing,
+        truncate::Real = 0.01
+    )
+    surv = model_survival(mortality_model; truncate = truncate)
+    fec = model_fecundity(fecundity_model; ages = surv.x)
 
     n = n_stages !== nothing ? n_stages : length(surv.x)
     n = min(n, length(surv.x))

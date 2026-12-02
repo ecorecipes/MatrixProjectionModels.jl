@@ -19,10 +19,12 @@ Perturbs each non-zero element by `pert` and measures change in `demog_stat`.
 # Returns
 Matrix of sensitivities or elasticities.
 """
-function perturb_matrix(matA::AbstractMatrix;
-                        pert::Real=1e-6,
-                        type::Symbol=:sensitivity,
-                        demog_stat::Function=lambda)
+function perturb_matrix(
+        matA::AbstractMatrix;
+        pert::Real = 1.0e-6,
+        type::Symbol = :sensitivity,
+        demog_stat::Function = lambda
+    )
     n = size(matA, 1)
     base_val = demog_stat(matA)
     result = zeros(n, n)

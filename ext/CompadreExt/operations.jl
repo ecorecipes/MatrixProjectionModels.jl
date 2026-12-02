@@ -22,13 +22,17 @@ metadata table (returning a `BitVector`/`Vector{Bool}`, e.g.
 function MPM.cdb_subset(cdb::CompadreDB, mask::AbstractVector{Bool})
     length(mask) == nrow(cdb) ||
         throw(DimensionMismatch("mask length ($(length(mask))) must match nrow(cdb) ($(nrow(cdb)))"))
-    return CompadreDB(getfield(cdb, :data)[mask, :], getfield(cdb, :version),
-                      getfield(cdb, :db_type))
+    return CompadreDB(
+        getfield(cdb, :data)[mask, :], getfield(cdb, :version),
+        getfield(cdb, :db_type)
+    )
 end
 
 function MPM.cdb_subset(cdb::CompadreDB, indices::AbstractVector{<:Integer})
-    return CompadreDB(getfield(cdb, :data)[indices, :], getfield(cdb, :version),
-                      getfield(cdb, :db_type))
+    return CompadreDB(
+        getfield(cdb, :data)[indices, :], getfield(cdb, :version),
+        getfield(cdb, :db_type)
+    )
 end
 
 function MPM.cdb_subset(cdb::CompadreDB, f::Function)
@@ -78,7 +82,7 @@ taking the union of metadata columns (filling missing values with `missing`).
 function MPM.cdb_rbind(cdb1::CompadreDB, rest::CompadreDB...)
     all_cdbs = (cdb1, rest...)
     dfs = [getfield(c, :data) for c in all_cdbs]
-    combined = vcat(dfs...; cols=:union)
+    combined = vcat(dfs...; cols = :union)
     vers = unique(getfield(c, :version) for c in all_cdbs)
     ver = length(vers) == 1 ? vers[1] : join(vers, "+")
     types = unique(getfield(c, :db_type) for c in all_cdbs)
@@ -94,8 +98,10 @@ function _matrix_to_flat_string(M::AbstractMatrix)
     nr, nc = size(M)
     row_strs = Vector{String}(undef, nr)
     for i in 1:nr
-        row_strs[i] = join([isnan(M[i, j]) ? "NaN" : string(Float64(M[i, j])) for j in 1:nc],
-                           " ")
+        row_strs[i] = join(
+            [isnan(M[i, j]) ? "NaN" : string(Float64(M[i, j])) for j in 1:nc],
+            " "
+        )
     end
     return "[" * join(row_strs, "; ") * "]"
 end
@@ -112,9 +118,13 @@ function _flat_string_to_matrix(s::AbstractString)
     for rp in row_parts
         toks = split(strip(rp))
         isempty(toks) && continue
-        push!(rows,
-              [tok == "NaN" || tok == "NA" || tok == "missing" ? NaN : parse(Float64, tok)
-               for tok in toks])
+        push!(
+            rows,
+            [
+                tok == "NaN" || tok == "NA" || tok == "missing" ? NaN : parse(Float64, tok)
+                    for tok in toks
+            ]
+        )
     end
     nr = length(rows)
     nc = isempty(rows) ? 0 : length(rows[1])
@@ -141,9 +151,9 @@ function _flat_strings_to_stage_classes(org_s, auth_s, num_s)
     end
     orgs = split(string(org_s), '|')
     auths = (ismissing(auth_s) || isempty(strip(string(auth_s)))) ?
-            fill("", length(orgs)) : split(string(auth_s), '|')
+        fill("", length(orgs)) : split(string(auth_s), '|')
     nums = (ismissing(num_s) || isempty(strip(string(num_s)))) ?
-           [string(i) for i in 1:length(orgs)] : split(string(num_s), '|')
+        [string(i) for i in 1:length(orgs)] : split(string(num_s), '|')
     n = length(orgs)
     out = Vector{MPM.StageClass}(undef, n)
     for i in 1:n
@@ -198,15 +208,21 @@ end
 # cdb_collapse
 # ------------------------------------------------------------------------------
 
-function _collapse_stage_classes(stages::Vector{MPM.StageClass},
-                                 collapse::AbstractVector{<:AbstractVector{<:Integer}})
+function _collapse_stage_classes(
+        stages::Vector{MPM.StageClass},
+        collapse::AbstractVector{<:AbstractVector{<:Integer}}
+    )
     isempty(stages) && return MPM.StageClass[]
     out = Vector{MPM.StageClass}(undef, length(collapse))
     for (k, grp) in enumerate(collapse)
         first_s = stages[grp[1]]
-        author = join([stages[i].author
-                       for i in grp if i <= length(stages) && !isempty(stages[i].author)],
-                      "+")
+        author = join(
+            [
+                stages[i].author
+                    for i in grp if i <= length(stages) && !isempty(stages[i].author)
+            ],
+            "+"
+        )
         out[k] = MPM.StageClass(first_s.organized, isempty(author) ? "stage_$k" : author, k)
     end
     return out
@@ -227,8 +243,10 @@ Collapse either stages within each MPM or rows across matching metadata columns:
   in `columns` and computes the elementwise mean matrix (`mpm_mean`) for each
   group (matching `Rcompadre::cdb_collapse`).
 """
-function MPM.cdb_collapse(cdb::CompadreDB,
-                          collapse::AbstractVector{<:AbstractVector{<:Integer}})
+function MPM.cdb_collapse(
+        cdb::CompadreDB,
+        collapse::AbstractVector{<:AbstractVector{<:Integer}}
+    )
     return MPM.cdb_collapse(cdb, _ -> collapse)
 end
 
@@ -242,7 +260,7 @@ function MPM.cdb_collapse(cdb::CompadreDB, collapse_fn::Function)
     for i in 1:n
         cm = old_mats[i]
         grp = collapse_fn(cm)
-        mpm_c = MPM.mpm_collapse(cm.matU, cm.matF, grp; matC=cm.matC)
+        mpm_c = MPM.mpm_collapse(cm.matU, cm.matF, grp; matC = cm.matC)
         new_sc = _collapse_stage_classes(cm.matrixClass, grp)
         new_mats[i] = CompadreMat(mpm_c.A, mpm_c.U, mpm_c.F, mpm_c.C, new_sc)
         new_dims[i] = size(mpm_c.A, 1)
@@ -253,12 +271,14 @@ function MPM.cdb_collapse(cdb::CompadreDB, collapse_fn::Function)
     return CompadreDB(df, getfield(cdb, :version), getfield(cdb, :db_type))
 end
 
-function MPM.cdb_collapse(cdb::CompadreDB, column::Union{Symbol,AbstractString})
+function MPM.cdb_collapse(cdb::CompadreDB, column::Union{Symbol, AbstractString})
     return MPM.cdb_collapse(cdb, [Symbol(column)])
 end
 
-function MPM.cdb_collapse(cdb::CompadreDB,
-                          columns::AbstractVector{<:Union{Symbol,AbstractString}})
+function MPM.cdb_collapse(
+        cdb::CompadreDB,
+        columns::AbstractVector{<:Union{Symbol, AbstractString}}
+    )
     cols = Symbol.(columns)
     df = getfield(cdb, :data)
     for c in cols
@@ -269,7 +289,7 @@ function MPM.cdb_collapse(cdb::CompadreDB,
     meta_cols = [Symbol(nm) for nm in names(df) if nm != "mat"]
     grouped = groupby(df, cols)
 
-    out_cols = Dict{Symbol,Vector{Any}}(c => Any[] for c in meta_cols)
+    out_cols = Dict{Symbol, Vector{Any}}(c => Any[] for c in meta_cols)
     out_mats = CompadreMat{Float64}[]
 
     for sub in grouped

@@ -1,16 +1,20 @@
 @testset "Time Lag" begin
 
     # Standard Leslie matrix: A = U + F
-    U = [0.0 0.0 0.0;
-         0.5 0.0 0.0;
-         0.0 0.3 0.0]
-    F = [0.0 3.0 1.0;
-         0.0 0.0 0.0;
-         0.0 0.0 0.0]
+    U = [
+        0.0 0.0 0.0;
+        0.5 0.0 0.0;
+        0.0 0.3 0.0
+    ]
+    F = [
+        0.0 3.0 1.0;
+        0.0 0.0 0.0;
+        0.0 0.0 0.0
+    ]
 
     @testset "LaggedMPM construction" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; F_lag=1)
+        lm = LaggedMPM(mpm; F_lag = 1)
         @test lm isa LaggedMPM
         @test lm.lag_structure.max_lag == 1
         @test lm.U_lag == 0
@@ -39,7 +43,7 @@
 
     @testset "LaggedMPM analysis" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; F_lag=1)
+        lm = LaggedMPM(mpm; F_lag = 1)
 
         λ = lambda(lm)
         @test λ > 0
@@ -47,12 +51,12 @@
 
         # Lagged λ should differ from standard λ
         λ_standard = lambda(mpm)
-        @test !isapprox(λ, λ_standard; atol=1e-4)
+        @test !isapprox(λ, λ_standard; atol = 1.0e-4)
 
         # Stable distribution should exist and be normalized
         w = stable_distribution(lm)
         @test length(w) == 6  # augmented dimension
-        @test sum(w) ≈ 1.0 atol=1e-6
+        @test sum(w) ≈ 1.0 atol = 1.0e-6
 
         # Damping ratio
         ρ = damping_ratio(lm)
@@ -61,7 +65,7 @@
 
     @testset "LaggedMPM R0" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; F_lag=1)
+        lm = LaggedMPM(mpm; F_lag = 1)
         R0 = net_repro_rate(lm)
         @test R0 > 0
         @test isfinite(R0)
@@ -69,7 +73,7 @@
 
     @testset "DirectIteration with LaggedMPM" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; F_lag=1)
+        lm = LaggedMPM(mpm; F_lag = 1)
         n0 = [10.0, 5.0, 2.0]
         prob = MPMProblem(lm, n0, (0, 200))
         sol = solve(prob, DirectIteration())
@@ -85,12 +89,12 @@
         # Converged lambda should match eigenanalysis
         λ_iter = sol.lambdas[end]
         λ_eigen = lambda(lm)
-        @test λ_iter ≈ λ_eigen atol=0.01
+        @test λ_iter ≈ λ_eigen atol = 0.01
     end
 
     @testset "EigenAnalysis with LaggedMPM" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; F_lag=1)
+        lm = LaggedMPM(mpm; F_lag = 1)
         n0 = [10.0, 5.0, 2.0]
         prob = MPMProblem(lm, n0, (0, 50))
         sol = solve(prob, EigenAnalysis())
@@ -102,7 +106,7 @@
 
     @testset "Multi-lag L=2" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; U_lag=0, F_lag=2)
+        lm = LaggedMPM(mpm; U_lag = 0, F_lag = 2)
         @test lm.lag_structure.max_lag == 2
         @test size(lm.augmented) == (9, 9)
 
@@ -121,20 +125,22 @@
         # With F_lag=1 but F=0, should behave like standard U-only model
         U_only = [0.0 0.0; 0.5 0.0]
         mpm = MatrixProjectionModel(U_only)
-        lm = LaggedMPM(mpm; F_lag=1)
-        @test lambda(lm) ≈ lambda(U_only) atol=1e-10
+        lm = LaggedMPM(mpm; F_lag = 1)
+        @test lambda(lm) ≈ lambda(U_only) atol = 1.0e-10
     end
 
     @testset "Normalized iteration" begin
         mpm = MatrixProjectionModel(U, F)
-        lm = LaggedMPM(mpm; F_lag=1)
+        lm = LaggedMPM(mpm; F_lag = 1)
         n0 = [10.0, 5.0, 2.0]
-        prob = MPMProblem(LeslieMPM(), DensityIndependent(), Deterministic(),
-                          lm, n0, (0, 20); normalize=true)
+        prob = MPMProblem(
+            LeslieMPM(), DensityIndependent(), Deterministic(),
+            lm, n0, (0, 20); normalize = true
+        )
         sol = solve(prob, DirectIteration())
         @test sol.retcode == :Success
         # With normalization, population should stay bounded
-        @test all(sum.(sol.u) .< 1e10)
+        @test all(sum.(sol.u) .< 1.0e10)
     end
 
     @testset "Extinction guard" begin

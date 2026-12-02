@@ -39,8 +39,10 @@ function load_db(db_name)
     if isfile(jld2_path)
         @info "Loading $db_name from JLD2 cache"
         return jldopen(jld2_path, "r") do f
-            return (species=f["species"], dims=f["dims"], lambda_R=f["lambda_R"],
-                    A=f["A"], U=f["U"], F=f["F"], C=f["C"])
+            return (
+                species = f["species"], dims = f["dims"], lambda_R = f["lambda_R"],
+                A = f["A"], U = f["U"], F = f["F"], C = f["C"],
+            )
         end
     end
 
@@ -49,8 +51,10 @@ function load_db(db_name)
     d = RData.load(rds_path)
     species = String.(d["species"])
     dims = Int.(d["dim"])
-    lambda_R = Float64[ismissing(x) || (x isa Number && isnan(x)) ? NaN : Float64(x)
-                       for x in d["lambda"]]
+    lambda_R = Float64[
+        ismissing(x) || (x isa Number && isnan(x)) ? NaN : Float64(x)
+            for x in d["lambda"]
+    ]
     n = length(species)
 
     A = Matrix{Float64}[]
@@ -75,8 +79,8 @@ function load_db(db_name)
     end
 
     mkpath(CACHE_DIR)
-    jldsave(jld2_path; species, dims, lambda_R, A, U, F=Fm, C=Cm)
-    return (species=species, dims=dims, lambda_R=lambda_R, A=A, U=U, F=Fm, C=Cm)
+    jldsave(jld2_path; species, dims, lambda_R, A, U, F = Fm, C = Cm)
+    return (species = species, dims = dims, lambda_R = lambda_R, A = A, U = U, F = Fm, C = Cm)
 end
 
 function diagnose(db_name)
@@ -128,9 +132,9 @@ function diagnose(db_name)
 
         !isfinite(jl_lam_ufc) && continue
 
-        rel_err_ufc = abs(jl_lam_ufc - r_lam) / max(abs(r_lam), 1e-10)
-        rel_err_A = isfinite(jl_lam_A) ? abs(jl_lam_A - r_lam) / max(abs(r_lam), 1e-10) :
-                    NaN
+        rel_err_ufc = abs(jl_lam_ufc - r_lam) / max(abs(r_lam), 1.0e-10)
+        rel_err_A = isfinite(jl_lam_A) ? abs(jl_lam_A - r_lam) / max(abs(r_lam), 1.0e-10) :
+            NaN
 
         push!(errors_from_A, isfinite(rel_err_A) ? rel_err_A : NaN)
         push!(errors_from_UFC, rel_err_ufc)
@@ -140,9 +144,9 @@ function diagnose(db_name)
 
         # Check A vs U+F+C mismatch
         a_diff = maximum(abs.(Ai .- UFC))
-        has_negative = any(x -> x < -1e-10, Ai) || any(x -> x < -1e-10, UFC)
+        has_negative = any(x -> x < -1.0e-10, Ai) || any(x -> x < -1.0e-10, UFC)
 
-        if a_diff > 1e-10
+        if a_diff > 1.0e-10
             push!(cat_A_mismatch, i)
         else
             push!(cat_A_match_err, i)
@@ -152,7 +156,7 @@ function diagnose(db_name)
             push!(cat_negative, i)
         end
 
-        if abs(r_lam) < 1e-6
+        if abs(r_lam) < 1.0e-6
             push!(cat_zero_lambda, i)
         end
 
@@ -160,7 +164,7 @@ function diagnose(db_name)
             push!(cat_huge_lambda, i)
         end
 
-        if maximum(abs.(Ai)) < 1e-10
+        if maximum(abs.(Ai)) < 1.0e-10
             push!(cat_all_zero, i)
         end
 
@@ -190,8 +194,10 @@ function diagnose(db_name)
             r_lam = db.lambda_R[idx]
             jl_A = maximum(real.(eigen(Ai).values))
             jl_UFC = maximum(real.(eigen(UFC).values))
-            @printf("  [%d] %s dim=%d  R=%.6f  Julia(A)=%.6f  Julia(U+F+C)=%.6f  max|A-(U+F+C)|=%.2e\n",
-                    idx, db.species[idx], db.dims[idx], r_lam, jl_A, jl_UFC, diff)
+            @printf(
+                "  [%d] %s dim=%d  R=%.6f  Julia(A)=%.6f  Julia(U+F+C)=%.6f  max|A-(U+F+C)|=%.2e\n",
+                idx, db.species[idx], db.dims[idx], r_lam, jl_A, jl_UFC, diff
+            )
         end
     end
 
@@ -201,9 +207,11 @@ function diagnose(db_name)
         for idx in cat_A_match_err[1:min(10, length(cat_A_match_err))]
             r_lam = db.lambda_R[idx]
             jl_lam = maximum(real.(eigen(db.A[idx]).values))
-            rel = abs(jl_lam - r_lam) / max(abs(r_lam), 1e-10)
-            @printf("  [%d] %s dim=%d  R=%.6f  Julia=%.6f  rel_err=%.2e\n",
-                    idx, db.species[idx], db.dims[idx], r_lam, jl_lam, rel)
+            rel = abs(jl_lam - r_lam) / max(abs(r_lam), 1.0e-10)
+            @printf(
+                "  [%d] %s dim=%d  R=%.6f  Julia=%.6f  rel_err=%.2e\n",
+                idx, db.species[idx], db.dims[idx], r_lam, jl_lam, rel
+            )
         end
     end
 
@@ -211,15 +219,21 @@ function diagnose(db_name)
     valid_A = filter(isfinite, errors_from_A)
     valid_UFC = filter(isfinite, errors_from_UFC)
     println("\n--- Error from stored A vs from U+F+C ---")
-    @printf("  From A:     n=%d  mean=%.2e  median=%.2e  >1%%=%d\n",
-            length(valid_A), mean(valid_A), median(valid_A),
-            count(x -> x >= 0.01, valid_A))
-    @printf("  From U+F+C: n=%d  mean=%.2e  median=%.2e  >1%%=%d\n",
-            length(valid_UFC), mean(valid_UFC), median(valid_UFC),
-            count(x -> x >= 0.01, valid_UFC))
+    @printf(
+        "  From A:     n=%d  mean=%.2e  median=%.2e  >1%%=%d\n",
+        length(valid_A), mean(valid_A), median(valid_A),
+        count(x -> x >= 0.01, valid_A)
+    )
+    @printf(
+        "  From U+F+C: n=%d  mean=%.2e  median=%.2e  >1%%=%d\n",
+        length(valid_UFC), mean(valid_UFC), median(valid_UFC),
+        count(x -> x >= 0.01, valid_UFC)
+    )
 
-    return (cat_A_mismatch=cat_A_mismatch, cat_A_match_err=cat_A_match_err,
-            cat_numerical=cat_numerical, n_over1pct=n_over1pct)
+    return (
+        cat_A_mismatch = cat_A_mismatch, cat_A_match_err = cat_A_match_err,
+        cat_numerical = cat_numerical, n_over1pct = n_over1pct,
+    )
 end
 
 for db_name in ["compadre", "comadre"]

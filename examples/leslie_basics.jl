@@ -24,13 +24,13 @@ display(sensitivity(mpm))
 println("\nElasticity matrix:")
 E = elasticity(mpm)
 display(E)
-println("Sum of elasticities: ", sum(E[i,j] for i in 1:5, j in 1:5 if mpm.A[i,j] != 0))
+println("Sum of elasticities: ", sum(E[i, j] for i in 1:5, j in 1:5 if mpm.A[i, j] != 0))
 
 # 4. Build from mortality/fecundity models
 mort = GompertzMortality(0.01, 0.08)
 fec = LogisticFecundity(5.0, 0.3, 15.0)
 
-surv_schedule = model_survival(mort; truncate=0.01)
+surv_schedule = model_survival(mort; truncate = 0.01)
 println("\nGompertz survival: $(length(surv_schedule.x)) age classes")
 
 mpm2 = make_leslie_mpm(mort, fec)

@@ -15,7 +15,7 @@ abstract type AbstractMortalityModel end
 
 Gompertz mortality: h(x) = b0 * exp(b1 * x)
 """
-struct GompertzMortality{T<:Real} <: AbstractMortalityModel
+struct GompertzMortality{T <: Real} <: AbstractMortalityModel
     b0::T
     b1::T
 end
@@ -27,7 +27,7 @@ GompertzMortality(b0, b1) = GompertzMortality(promote(b0, b1)...)
 
 Gompertz-Makeham mortality: h(x) = b0 * exp(b1 * x) + C
 """
-struct GompertzMakehamMortality{T<:Real} <: AbstractMortalityModel
+struct GompertzMakehamMortality{T <: Real} <: AbstractMortalityModel
     b0::T
     b1::T
     C::T
@@ -40,7 +40,7 @@ GompertzMakehamMortality(b0, b1, C) = GompertzMakehamMortality(promote(b0, b1, C
 
 Exponential (constant) mortality: h(x) = C
 """
-struct ExponentialMortality{T<:Real} <: AbstractMortalityModel
+struct ExponentialMortality{T <: Real} <: AbstractMortalityModel
     C::T
 end
 (m::ExponentialMortality)(x) = m.C
@@ -51,7 +51,7 @@ end
 Siler mortality: h(x) = a0 * exp(-a1 * x) + C + b0 * exp(b1 * x)
 Bathtub-shaped: juvenile + constant + senescent components.
 """
-struct SilerMortality{T<:Real} <: AbstractMortalityModel
+struct SilerMortality{T <: Real} <: AbstractMortalityModel
     a0::T
     a1::T
     C::T
@@ -66,7 +66,7 @@ SilerMortality(a0, a1, C, b0, b1) = SilerMortality(promote(a0, a1, C, b0, b1)...
 
 Weibull mortality: h(x) = b0 * b1 * (b1 * x)^(b0 - 1)
 """
-struct WeibullMortality{T<:Real} <: AbstractMortalityModel
+struct WeibullMortality{T <: Real} <: AbstractMortalityModel
     b0::T
     b1::T
 end
@@ -78,7 +78,7 @@ WeibullMortality(b0, b1) = WeibullMortality(promote(b0, b1)...)
 
 Weibull-Makeham mortality: h(x) = b0 * b1 * (b1 * x)^(b0 - 1) + C
 """
-struct WeibullMakehamMortality{T<:Real} <: AbstractMortalityModel
+struct WeibullMakehamMortality{T <: Real} <: AbstractMortalityModel
     b0::T
     b1::T
     C::T
@@ -99,8 +99,10 @@ Returns NamedTuple (x, hx, lx, qx, px) where:
 
 Truncates at age where lx < `truncate`.
 """
-function model_survival(model::AbstractMortalityModel;
-                        ages::AbstractVector=0:1000, truncate::Real=0.01)
+function model_survival(
+        model::AbstractMortalityModel;
+        ages::AbstractVector = 0:1000, truncate::Real = 0.01
+    )
     x = collect(ages)
     hx = [model(Float64(a)) for a in x]
 
@@ -124,12 +126,12 @@ function model_survival(model::AbstractMortalityModel;
     px = zeros(n)
     qx = zeros(n)
     for i in 1:(n - 1)
-        px[i] = lx[i] > 0 ? lx[i+1] / lx[i] : 0.0
+        px[i] = lx[i] > 0 ? lx[i + 1] / lx[i] : 0.0
         qx[i] = 1.0 - px[i]
     end
     # Last age class: absorbing
     px[n] = 0.0
     qx[n] = 1.0
 
-    return (x=x, hx=hx, lx=lx, qx=qx, px=px)
+    return (x = x, hx = hx, lx = lx, qx = qx, px = px)
 end

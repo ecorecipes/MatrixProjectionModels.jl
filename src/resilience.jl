@@ -19,14 +19,22 @@ rate but no single spectrum. Both throw an `ArgumentError`.
 ResilienceCore.linearise(m::MatrixProjectionModel) = ResilienceCore.ProjectionMatrix(m.A)
 
 function ResilienceCore.linearise(pm::PeriodicMPM)
-    return ResilienceCore.PeriodicOperator([ResilienceCore.ProjectionMatrix(A)
-                                            for A in pm.matrices])
+    return ResilienceCore.PeriodicOperator(
+        [
+            ResilienceCore.ProjectionMatrix(A)
+                for A in pm.matrices
+        ]
+    )
 end
 
 function ResilienceCore.linearise(prob::MPMProblem)
     prob.density isa StructuredPopulationCore.DensityIndependent ||
-        throw(ArgumentError("a density-dependent MPM has no single projection matrix; linearise its map at a " *
-                            "fixed point instead, with `linearise(to_discrete_problem(prob), n_star)`"))
+        throw(
+        ArgumentError(
+            "a density-dependent MPM has no single projection matrix; linearise its map at a " *
+                "fixed point instead, with `linearise(to_discrete_problem(prob), n_star)`"
+        )
+    )
     prob.stochasticity isa StructuredPopulationCore.Deterministic ||
         throw(ArgumentError("a stochastic MPM has no single projection matrix; use its stochastic growth rate"))
     M = prob.matrix

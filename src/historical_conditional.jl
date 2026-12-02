@@ -27,8 +27,10 @@ or all conditional matrices if no condition is specified.
 - Single condition: n×n matrix conditioned on that previous stage
 - All conditions: Vector of n matrices, one per previous stage
 """
-function conditional_ahistorical(lag_matrix::AbstractMatrix, n_stages::Int;
-                                 condition_stage::Union{Int,Nothing}=nothing)
+function conditional_ahistorical(
+        lag_matrix::AbstractMatrix, n_stages::Int;
+        condition_stage::Union{Int, Nothing} = nothing
+    )
     n = n_stages
     expected_size = n * n
     size(lag_matrix, 1) == expected_size ||

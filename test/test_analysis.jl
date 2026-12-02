@@ -4,19 +4,19 @@
     λ_exact = sqrt(1.5)  # ≈ 1.2247
 
     @testset "lambda" begin
-        @test lambda(A) ≈ λ_exact atol=1e-6
+        @test lambda(A) ≈ λ_exact atol = 1.0e-6
         mpm = MatrixProjectionModel(A)
-        @test lambda(mpm) ≈ λ_exact atol=1e-6
+        @test lambda(mpm) ≈ λ_exact atol = 1.0e-6
     end
 
     @testset "stable_distribution" begin
         w = stable_distribution(A)
         @test length(w) == 2
-        @test sum(w) ≈ 1.0 atol=1e-10
+        @test sum(w) ≈ 1.0 atol = 1.0e-10
         @test all(w .>= 0)
         # Should satisfy A*w = λ*w (up to normalization)
         Aw = A * w
-        @test Aw / sum(Aw) ≈ w atol=1e-6
+        @test Aw / sum(Aw) ≈ w atol = 1.0e-6
     end
 
     @testset "reproductive_value" begin
@@ -24,7 +24,7 @@
         @test length(v) == 2
         # dot(v, w) should be 1
         w = stable_distribution(A)
-        @test dot(v, w) ≈ 1.0 atol=1e-6
+        @test dot(v, w) ≈ 1.0 atol = 1.0e-6
     end
 
     @testset "sensitivity" begin
@@ -41,7 +41,7 @@
         @test size(E) == (2, 2)
         # Elasticities of non-zero elements should sum to 1
         e_sum = sum(E[i, j] for i in 1:2, j in 1:2 if A[i, j] != 0)
-        @test e_sum ≈ 1.0 atol=1e-6
+        @test e_sum ≈ 1.0 atol = 1.0e-6
     end
 
     @testset "damping_ratio" begin
@@ -57,9 +57,9 @@
         A = U .+ F
         @test lambda(A) > 0
         w = stable_distribution(A)
-        @test sum(w) ≈ 1.0 atol=1e-10
+        @test sum(w) ≈ 1.0 atol = 1.0e-10
         E = elasticity(A)
         e_sum = sum(E[i, j] for i in 1:3, j in 1:3 if A[i, j] != 0)
-        @test e_sum ≈ 1.0 atol=1e-6
+        @test e_sum ≈ 1.0 atol = 1.0e-6
     end
 end

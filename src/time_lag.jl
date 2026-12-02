@@ -21,8 +21,8 @@ The standard model `n(t+1) = A·n(t)` is generalized to
 - `F_lag::Int`: Lag for sexual fecundity (default 1)
 - `C_lag::Int`: Lag for clonal fecundity (default 1)
 """
-struct LaggedMPM{T<:Real}
-    mpm::MatrixProjectionModel{T,Matrix{T}}
+struct LaggedMPM{T <: Real}
+    mpm::MatrixProjectionModel{T, Matrix{T}}
     augmented::Matrix{T}
     lag_structure::TimeLagStructure
     U_lag::Int
@@ -38,8 +38,10 @@ and fecundity (F, C) acts on the previous time step's state.
 
 The maximum lag determines the augmented state dimension: `(max_lag + 1) × n_stages`.
 """
-function LaggedMPM(mpm::MatrixProjectionModel{T}; U_lag::Int=0, F_lag::Int=1,
-                   C_lag::Int=1) where {T}
+function LaggedMPM(
+        mpm::MatrixProjectionModel{T}; U_lag::Int = 0, F_lag::Int = 1,
+        C_lag::Int = 1
+    ) where {T}
     max_lag = max(U_lag, F_lag, C_lag)
     max_lag > 0 || throw(ArgumentError("At least one lag must be > 0"))
     lag_structure = TimeLagStructure(max_lag)
@@ -53,7 +55,7 @@ function LaggedMPM(mpm::MatrixProjectionModel{T}; U_lag::Int=0, F_lag::Int=1,
     lag_kernels[F_lag + 1] .+= mpm.F
     lag_kernels[C_lag + 1] .+= mpm.C
 
-    augmented = Matrix{T}(expand_lag_matrix(lag_kernels, lag_structure))
+    augmented = Matrix{T}(expand_lag_matrix(lag_kernels, lag_structure)::AbstractMatrix)
 
     return LaggedMPM{T}(mpm, augmented, lag_structure, U_lag, F_lag, C_lag)
 end
@@ -63,8 +65,10 @@ end
 
 Create a lagged MPM directly from a vector of lag kernel matrices `[K_0, K_1, ..., K_L]`.
 """
-function LaggedMPM(lag_kernels::AbstractVector{<:AbstractMatrix{T}};
-                   lag_structure::Union{Nothing,TimeLagStructure}=nothing) where {T}
+function LaggedMPM(
+        lag_kernels::AbstractVector{<:AbstractMatrix{T}};
+        lag_structure::Union{Nothing, TimeLagStructure} = nothing
+    ) where {T}
     L = length(lag_kernels) - 1
     if lag_structure === nothing
         lag_structure = TimeLagStructure(L)
@@ -72,7 +76,7 @@ function LaggedMPM(lag_kernels::AbstractVector{<:AbstractMatrix{T}};
     A_sum = sum(lag_kernels)
     n = size(lag_kernels[1], 1)
     mpm = MatrixProjectionModel(Matrix{T}(A_sum))
-    augmented = Matrix{T}(expand_lag_matrix(lag_kernels, lag_structure))
+    augmented = Matrix{T}(expand_lag_matrix(lag_kernels, lag_structure)::AbstractMatrix)
     return LaggedMPM{T}(mpm, augmented, lag_structure, 0, min(1, L), min(1, L))
 end
 
@@ -109,10 +113,12 @@ end
 
 # --- MPMProblem convenience constructor for LaggedMPM ---
 
-function MPMProblem(lm::LaggedMPM, n0::AbstractVector, tspan::Tuple{Int,Int}; kwargs...)
+function MPMProblem(lm::LaggedMPM, n0::AbstractVector, tspan::Tuple{Int, Int}; kwargs...)
     structure = is_leslie(lm.mpm.A) ? LeslieMPM() : LefkovitchMPM()
-    return MPMProblem(structure, DensityIndependent(), Deterministic(),
-                      lm, n0, tspan; kwargs...)
+    return MPMProblem(
+        structure, DensityIndependent(), Deterministic(),
+        lm, n0, tspan; kwargs...
+    )
 end
 
 # --- Solve dispatches for LaggedMPM ---

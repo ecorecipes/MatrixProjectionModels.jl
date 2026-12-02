@@ -3,15 +3,19 @@ Construct a `CompadreDB` from matrices and metadata (`cdb_build_cdb`).
 """
 
 function _coerce_compadre_mat(x::CompadreMat)
-    return CompadreMat{Float64}(Matrix{Float64}(x.matA), Matrix{Float64}(x.matU),
-                                Matrix{Float64}(x.matF), Matrix{Float64}(x.matC),
-                                copy(x.matrixClass))
+    return CompadreMat{Float64}(
+        Matrix{Float64}(x.matA), Matrix{Float64}(x.matU),
+        Matrix{Float64}(x.matF), Matrix{Float64}(x.matC),
+        copy(x.matrixClass)
+    )
 end
 
 function _coerce_compadre_mat(m::MPM.MatrixProjectionModel)
-    return CompadreMat{Float64}(Matrix{Float64}(m.A), Matrix{Float64}(m.U),
-                                Matrix{Float64}(m.F), Matrix{Float64}(m.C),
-                                copy(m.stages))
+    return CompadreMat{Float64}(
+        Matrix{Float64}(m.A), Matrix{Float64}(m.U),
+        Matrix{Float64}(m.F), Matrix{Float64}(m.C),
+        copy(m.stages)
+    )
 end
 
 function _coerce_compadre_mat(A::AbstractMatrix)
@@ -32,15 +36,19 @@ end
 Construct a [`CompadreDB`](@ref) from component matrix vectors or a vector of
 `MatrixProjectionModel`/`CompadreMat` objects plus optional metadata `DataFrame`.
 """
-function MPM.cdb_build_cdb(mat_a::AbstractVector{<:AbstractMatrix},
-                           mat_u::AbstractVector{<:AbstractMatrix},
-                           mat_f::AbstractVector{<:AbstractMatrix},
-                           mat_c::AbstractVector{<:AbstractMatrix};
-                           metadata::Union{Nothing,DataFrame}=nothing,
-                           stage_classes::Union{Nothing,
-                                                AbstractVector{<:AbstractVector{MPM.StageClass}}}=nothing,
-                           version::AbstractString="custom",
-                           db_type::Symbol=:compadre)
+function MPM.cdb_build_cdb(
+        mat_a::AbstractVector{<:AbstractMatrix},
+        mat_u::AbstractVector{<:AbstractMatrix},
+        mat_f::AbstractVector{<:AbstractMatrix},
+        mat_c::AbstractVector{<:AbstractMatrix};
+        metadata::Union{Nothing, DataFrame} = nothing,
+        stage_classes::Union{
+            Nothing,
+            AbstractVector{<:AbstractVector{MPM.StageClass}},
+        } = nothing,
+        version::AbstractString = "custom",
+        db_type::Symbol = :compadre
+    )
     n = length(mat_a)
     length(mat_u) == n && length(mat_f) == n && length(mat_c) == n ||
         throw(DimensionMismatch("mat_a, mat_u, mat_f, and mat_c must have the same length"))
@@ -51,7 +59,7 @@ function MPM.cdb_build_cdb(mat_a::AbstractVector{<:AbstractMatrix},
     mats = Vector{CompadreMat{Float64}}(undef, n)
     for i in 1:n
         sc = stage_classes === nothing ? MPM.StageClass[] :
-             collect(MPM.StageClass, stage_classes[i])
+            collect(MPM.StageClass, stage_classes[i])
         mats[i] = CompadreMat(mat_a[i], mat_u[i], mat_f[i], mat_c[i], sc)
     end
 
@@ -59,35 +67,41 @@ function MPM.cdb_build_cdb(mat_a::AbstractVector{<:AbstractMatrix},
     if metadata !== nothing && nrow(df) != n
         throw(DimensionMismatch("metadata has $(nrow(df)) rows, expected $n"))
     end
-    return _assemble_cdb(df, mats; version=version, db_type=db_type)
+    return _assemble_cdb(df, mats; version = version, db_type = db_type)
 end
 
-function MPM.cdb_build_cdb(metadata::DataFrame, matrices::AbstractVector;
-                           version::AbstractString="custom",
-                           db_type::Symbol=:compadre)
+function MPM.cdb_build_cdb(
+        metadata::DataFrame, matrices::AbstractVector;
+        version::AbstractString = "custom",
+        db_type::Symbol = :compadre
+    )
     n = length(matrices)
     nrow(metadata) == n ||
         throw(DimensionMismatch("metadata has $(nrow(metadata)) rows, expected $n"))
     mats = CompadreMat{Float64}[_coerce_compadre_mat(m) for m in matrices]
-    return _assemble_cdb(copy(metadata), mats; version=version, db_type=db_type)
+    return _assemble_cdb(copy(metadata), mats; version = version, db_type = db_type)
 end
 
-function MPM.cdb_build_cdb(matrices::AbstractVector;
-                           metadata::Union{Nothing,DataFrame}=nothing,
-                           version::AbstractString="custom",
-                           db_type::Symbol=:compadre)
+function MPM.cdb_build_cdb(
+        matrices::AbstractVector;
+        metadata::Union{Nothing, DataFrame} = nothing,
+        version::AbstractString = "custom",
+        db_type::Symbol = :compadre
+    )
     mats = CompadreMat{Float64}[_coerce_compadre_mat(m) for m in matrices]
     n = length(mats)
     df = metadata === nothing ? DataFrame() : copy(metadata)
     if metadata !== nothing && nrow(df) != n
         throw(DimensionMismatch("metadata has $(nrow(df)) rows, expected $n"))
     end
-    return _assemble_cdb(df, mats; version=version, db_type=db_type)
+    return _assemble_cdb(df, mats; version = version, db_type = db_type)
 end
 
-function _assemble_cdb(df::DataFrame, mats::Vector{CompadreMat{Float64}};
-                       version::AbstractString="custom",
-                       db_type::Symbol=:compadre)
+function _assemble_cdb(
+        df::DataFrame, mats::Vector{CompadreMat{Float64}};
+        version::AbstractString = "custom",
+        db_type::Symbol = :compadre
+    )
     n = length(mats)
     if !("MatrixID" in names(df))
         df.MatrixID = ["MPM_$i" for i in 1:n]
