@@ -13,6 +13,7 @@ sensitivity
 elasticity
 mean_matrix
 linearise
+quasi_extinction(::MPMProblem)
 ```
 
 ## Shared Core Analysis, Transient, LTRE, Markov, and Quasi-Extinction Verbs
@@ -30,6 +31,8 @@ Re-exported from `StructuredPopulationCore` and extended for `MatrixProjectionMo
 - **Life Table Response Experiments (LTRE)**: `LTREResult`, `StochasticLTREResult`,
   `SNALTREResult`, `ExactLTREResult`, `RandomLTREResult`, `ltre`, `stochastic_ltre`,
   `sna_ltre`, `ltre_random`, `exact_ltre`, `gmatrix`.
-- **Markov environments and quasi-extinction**: `MarkovEnvironment`, `sample_next`,
-  `sample_initial`, `simulate_environments`, `project_markov`, `QuasiExtinctionResult`,
-  `quasi_extinction`.
+- **Markov environments, quasi-extinction, and exact demographic operators**:
+  `MarkovEnvironment`, `sample_next`, `sample_initial`, `simulate_environments`,
+  `project_markov`, `QuasiExtinctionResult`, `quasi_extinction` (supporting both
+  `method = :mc` and exact absorbing PGF `method = :pgf` on `MPMProblem`),
+  `extinction_pgf`, `demographic_moments`, `demographic_step_covariance`.

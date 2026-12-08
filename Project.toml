@@ -1,6 +1,6 @@
 name = "MatrixProjectionModels"
 uuid = "521f12cc-5854-454d-93a2-8be28ae7cee2"
-version = "0.2.2"
+version = "0.2.3"
 authors = ["Simon Frost"]
 
 [deps]
@@ -53,7 +53,7 @@ RecipesBase = "1"
 ResilienceCore = "0.1.2"
 SciMLBase = "3.58"
 Statistics = "1"
-StructuredPopulationCore = "0.1.5"
+StructuredPopulationCore = "0.1.6"
 TOML = "1"
 Test = "1"
 julia = "1.13"

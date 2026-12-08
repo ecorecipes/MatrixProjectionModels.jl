@@ -199,6 +199,72 @@ using EcologicalInterfaces
         @test rp.endpoint == :persistence_probability
         @test 0.0 <= rp.value <= 1.0
         @test rp.horizon == 15.0
+        @test haskey(rp.metadata, :se)
+        @test rp.metadata[:se] ≈
+            sqrt(rp.metadata.prob_extinct * (1.0 - rp.metadata.prob_extinct) / 40)
+        @test rp.metadata[:method] == :mc
+
+        # Seeded default reproducibility (no explicit rng required)
+        rp_def1 = evaluate_resilience(
+            PersistenceResilience(; horizon = 15, threshold = 2.0), sprob;
+            n_reps = 40
+        )
+        rp_def2 = evaluate_resilience(
+            PersistenceResilience(; horizon = 15, threshold = 2.0), sprob;
+            n_reps = 40
+        )
+        @test rp_def1.value == rp_def2.value
+        @test rp_def1.metadata[:se] == rp_def2.metadata[:se]
+        @test rp_def1.metadata[:prob_extinct] == rp_def2.metadata[:prob_extinct]
+
+        # PersistenceResilience with exact PGF on Demographic MPMProblem (threshold = 1.0)
+        dprob = MPMProblem(Demographic(), A_bad, [3, 2], (0, 20))
+        rp_auto = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob
+        )
+        rp_pgf = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob;
+            method = :pgf
+        )
+        qe_ref = quasi_extinction(
+            remake(dprob; tspan = (0, 10)); threshold = 1.0, method = :pgf
+        )
+        @test rp_auto.value == 1.0 - qe_ref.prob_extinct
+        @test rp_auto.metadata[:se] == 0.0
+        @test rp_auto.metadata[:method] == :pgf
+        @test rp_auto.metadata[:n_reps] == 0
+        @test rp_pgf.value == rp_auto.value
+        @test rp_pgf.metadata[:se] == 0.0
+
+        # Explicit method = :mc on the same problem records nonzero SE when 0 < p < 1
+        rp_mc = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob;
+            method = :mc, n_reps = 200, rng = Xoshiro(77)
+        )
+        @test rp_mc.metadata[:method] == :mc
+        @test rp_mc.metadata[:n_reps] == 200
+        @test rp_mc.metadata[:se] ≈
+            sqrt(rp_mc.metadata.prob_extinct * (1.0 - rp_mc.metadata.prob_extinct) / 200)
+
+        # Non-absorbing threshold uses MC under :auto, throws under explicit :pgf
+        rp_na = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 5.0), dprob;
+            n_reps = 50
+        )
+        @test rp_na.metadata[:method] == :mc
+        @test haskey(rp_na.metadata, :se)
+        @test_throws ArgumentError evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 5.0), dprob;
+            method = :pgf
+        )
+        @test_throws ArgumentError evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), sprob;
+            method = :pgf
+        )
+        @test_throws ArgumentError evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob;
+            method = :invalid
+        )
 
         # Demographic effective_size calibration:
         # 1) Stationary Wright-Fisher (U = [0], R = [1]) => Ne,V = Ne,I = Ne,lambda = N

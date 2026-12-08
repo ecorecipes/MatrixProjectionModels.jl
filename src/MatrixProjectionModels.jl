@@ -260,8 +260,9 @@ include("ecological_interfaces.jl")
 # --- Layer 17: Plotting ---
 include("plotting.jl")
 
-# --- Layer 18: Quasi-extinction & Markov (re-export from Core) ---
+# --- Layer 18: Quasi-extinction, Exact Demographic Operators & Markov (re-export from Core) ---
 export QuasiExtinctionResult, quasi_extinction
+export demographic_step_covariance, demographic_moments, extinction_pgf
 export MarkovEnvironment, sample_next, sample_initial
 export simulate_environments, project_markov
 
