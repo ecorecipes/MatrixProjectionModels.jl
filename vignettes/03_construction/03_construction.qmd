@@ -60,7 +60,7 @@ heatmap(["SB","SD","S","M","L","FL"], ["SB","SD","S","M","L","FL"],
 
 ### A COMADRE Example: Loggerhead Sea Turtle
 
-This 5-stage model from Crouse, Crowder & Caswell (1987) became famous for demonstrating that protecting large juveniles and subadults (via turtle excluder devices, TEDs) is more effective for population recovery than protecting eggs.
+This 5-stage loggerhead sea turtle matrix (adapted from Crouse, Crowder & Caswell 1987's 7-stage model and Crowder et al. 1994's 5-stage collapse) illustrates the classic finding that protecting large juveniles and subadults (via turtle excluder devices, TEDs) is more effective for population recovery than protecting eggs.
 
 ```{julia}
 U_turtle = [0.0     0.0     0.0     0.0     0.0

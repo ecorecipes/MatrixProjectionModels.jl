@@ -226,8 +226,8 @@ end
 ## Shape of Survivorship and Reproduction
 
 The `shape_surv` and `shape_rep` functions quantify the shape of
-survivorship and reproductive curves on a standardized scale from -1/6
-(strongly Type III / early reproduction) to +1/6 (strongly Type I / late
+survivorship and reproductive curves on a standardized scale from -0.5
+(strongly Type III / early reproduction) to +0.5 (strongly Type I / late
 reproduction):
 
 ``` julia

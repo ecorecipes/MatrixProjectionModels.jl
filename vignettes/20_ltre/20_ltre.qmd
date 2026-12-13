@@ -33,7 +33,7 @@ using Plots
 We use a simplified 5-stage life cycle for loggerhead sea turtles (*Caretta caretta*), comparing a "baseline" population with a population where headstarting increases juvenile survival.
 
 ```{julia}
-# Baseline matrix (Crouse et al. 1987, simplified)
+# Baseline matrix (modified from the 5-stage Crowder et al. 1994 loggerhead matrix; stage-4 fecundity omitted)
 A_baseline = [
     0.0   0.0   0.0   0.0   61.9
     0.675 0.703 0.0   0.0   0.0
