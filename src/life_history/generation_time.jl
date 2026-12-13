@@ -16,9 +16,11 @@ All three methods use exact fundamental-matrix formulas (no `lx_crit` life-table
 - `:cohort`: exact cohort mean age of reproduction
   ``\\mu_1 = \\sum_{x=0}^{\\infty} x l_x m_x / \\sum_{x=0}^{\\infty} l_x m_x = \\mathbf{1}^\\top R (N^2 - N) e_{\\text{start}} / \\mathbf{1}^\\top R N e_{\\text{start}}``
   with ``N = (I - U)^{-1}``.
-- `:age_diff`: exact stable-population mean age of parents
-  ``A = \\sum_{x=0}^{\\infty} x \\lambda^{-x} l_x m_x / \\sum_{x=0}^{\\infty} \\lambda^{-x} l_x m_x = \\mathbf{1}^\\top R (N_\\lambda^2 - N_\\lambda) e_{\\text{start}} / \\mathbf{1}^\\top R N_\\lambda e_{\\text{start}}``
-  with ``N_\\lambda = (I - U / \\lambda)^{-1}``.
+- `:age_diff`: exact stable-population mean age of parents (Bienvenu & Legendre 2015 /
+  `Rage::gen_time(..., method="age_diff")`), using 1-indexed parent age at offspring
+  appearance (``T = \\lambda \\mathbf{v}^\\top \\mathbf{w} / (\\mathbf{v}^\\top R \\mathbf{w})``
+  for default `start = 1`, or ``1 + \\mathbf{1}^\\top R (N_\\lambda^2 - N_\\lambda) e_{\\text{start}} / \\mathbf{1}^\\top R N_\\lambda e_{\\text{start}}``
+  with ``N_\\lambda = (I - U / \\lambda)^{-1}`` when an explicit starting stage is requested).
 
 # Arguments
 - `matU`: Survival matrix
@@ -53,12 +55,19 @@ function gen_time(
         A = matU .+ matR
         λ = lambda(A)
         λ <= 0 && return Inf
+        if start == 1
+            w = stable_distribution(A)
+            v = reproductive_value(A)
+            denom = dot(v, matR * w)
+            (denom <= 0 || denom ≈ 0) && return Inf
+            return λ * dot(v, w) / denom
+        end
         N_λ = _fundamental_matrix(matU ./ λ)
         N_λ === nothing && return Inf
         den = sum(@view (matR * N_λ)[:, start])
         (den <= 0 || den ≈ 0) && return Inf
         num = sum(@view (matR * (N_λ * N_λ - N_λ))[:, start])
-        return num / den
+        return 1.0 + num / den
 
     else
         throw(ArgumentError("method must be :R0, :cohort, or :age_diff"))

@@ -30,15 +30,20 @@ function add_mpm_error(
     F_new = zeros(Float64, n, n)
     C_new = zeros(Float64, n, n)
 
-    # Survival transitions: each element U[i,j] sampled via Binomial
-    # Each entry is an independent Binomial trial: out of sample_size individuals,
-    # how many transition from j to i?
+    # Survival transitions: each column j is a Binomial draw of total survivors followed by
+    # a Multinomial draw across destination stages (guaranteeing column sums <= 1).
     for j in 1:n
-        for i in 1:n
-            if mpm.U[i, j] > 0
-                p = min(mpm.U[i, j], 1.0)
-                count = rand(rng, Binomial(sample_size, p))
-                U_new[i, j] = count / sample_size
+        col = @view mpm.U[:, j]
+        col_sum = sum(col)
+        if col_sum > 0.0
+            σ = min(col_sum, 1.0)
+            n_surv = rand(rng, Binomial(sample_size, σ))
+            if n_surv > 0
+                probs = collect(col) ./ col_sum
+                # Guard against floating-point drift in sum(probs)
+                probs ./= sum(probs)
+                counts = rand(rng, Multinomial(n_surv, probs))
+                U_new[:, j] .= counts ./ sample_size
             end
         end
     end
@@ -73,12 +78,13 @@ end
     add_mpm_error(A::AbstractMatrix, sample_size::Int;
                   rng::AbstractRNG=Random.default_rng())
 
-Add sampling error to a raw projection matrix (treats all as survival transitions).
+Add sampling error to a raw projection matrix by splitting it into `U` and `F` via
+[`mpm_split`](@ref) before sampling survival transitions (Multinomial) and fecundity (Poisson).
 """
 function add_mpm_error(
         A::AbstractMatrix, sample_size::Int;
         rng::AbstractRNG = Random.default_rng()
     )
-    mpm = MatrixProjectionModel(A)
+    mpm = mpm_split(A)
     return add_mpm_error(mpm, sample_size; rng = rng)
 end

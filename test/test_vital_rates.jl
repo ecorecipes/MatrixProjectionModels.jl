@@ -58,6 +58,12 @@
 
         f = vr_fecundity(U, F)
         @test f >= 0
+
+        # MatrixProjectionModels-008: default uniform weights over defined stages (not collapsing to last stage)
+        U_les = [0.0 0.0 0.0 0.0; 0.5 0.0 0.0 0.0; 0.0 0.6 0.0 0.0; 0.0 0.0 0.7 0.0]
+        @test vr_survival(U_les) ≈ (0.5 + 0.6 + 0.7) / 3 atol = 1.0e-12
+        U2 = [0.2 0.0 0.0; 0.3 0.5 0.0; 0.0 0.3 0.9]
+        @test vr_growth(U2) ≈ (0.3 / 0.5 + 0.3 / 0.8) / 2 atol = 1.0e-12
     end
 
     @testset "Dormancy" begin
