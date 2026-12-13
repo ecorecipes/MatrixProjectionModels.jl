@@ -6,11 +6,11 @@ Simon Frost
 The COMPADRE Plant Matrix Database and COMADRE Animal Matrix Database
 together contain thousands of published matrix population models
 spanning the tree of life. This vignette demonstrates **comparative
-demographic analysis** — using MPMs from multiple species to explore
-life history patterns, survivorship strategies, and the fast-slow
-continuum. We use matrices embedded directly from these databases (a
-future version will use the COMPADRE extension for automated download
-and parsing).
+demographic analysis** — using 10 illustrative life-history archetype
+MPMs spanning fast-to-slow strategies to explore life history patterns,
+survivorship strategies, and the fast-slow continuum (for loading live
+COMPADRE/COMADRE database records directly, see Vignette 18 and
+`CompadreExt`).
 
 ## Setup
 
@@ -23,8 +23,9 @@ using Statistics
 
 ## Species Collection
 
-We assemble MPMs from 10 species spanning a wide range of life history
-strategies, drawn from COMPADRE and COMADRE.
+We assemble 10 illustrative life-history archetype MPMs spanning a wide
+range of plant and animal life-history strategies (inspired by COMPADRE
+and COMADRE).
 
 ``` julia
 # Helper: build species entry
@@ -326,16 +327,16 @@ end
 
     Species             Taxon   λ       Life exp  Gen time  R₀      Longevity Entropy H
     ------------------------------------------------------------------------------------
-    Annual herb         plant   1.789   1.0       2.0       3.2     2         0.262
-    Perennial grass     plant   1.085   1.2       7.0       1.77    16        1.035
-    Succulent           plant   1.114   1.1       9.9       2.92    17        1.169
-    Temperate tree      plant   1.119   1.7       19.7      9.28    38        1.437
-    Tropical palm       plant   1.006   1.4       -438.1    0.06    9         0.748
-    Songbird            animal  1.151   1.0       3.2       1.56    7         0.744
-    Desert tortoise     animal  0.934   1.0       17.3      0.31    18        0.9
-    Sea turtle          animal  0.971   1.0       29.3      0.42    17        0.885
-    Elk                 animal  1.052   1.0       10.6      1.72    38        1.237
-    Great ape           animal  1.018   1.0       24.8      1.55    93        1.169
+    Annual herb         plant   1.789   1.4       2.0       3.2     2         0.262
+    Perennial grass     plant   1.085   2.7       7.7       1.88    16        1.035
+    Succulent           plant   1.114   1.8       16.3      5.85    17        1.169
+    Temperate tree      plant   1.119   3.4       28.8      25.83   38        1.437
+    Tropical palm       plant   1.006   1.8       34.6      1.25    9         0.748
+    Songbird            animal  1.151   1.8       3.3       1.59    7         0.744
+    Desert tortoise     animal  0.934   3.7       15.1      0.36    18        0.9
+    Sea turtle          animal  0.971   4.0       17.0      0.6     17        0.885
+    Elk                 animal  1.052   6.6       11.0      1.75    38        1.237
+    Great ape           animal  1.018   17.5      25.8      1.58    93        1.169
 
 ## Keyfitz’s Entropy and Survivorship Shape
 
@@ -382,7 +383,8 @@ scatter(gt_vals2, R0_vals,
 
 In this vignette we:
 
-1.  Assembled 10 species from COMPADRE (plants) and COMADRE (animals)
+1.  Assembled 10 illustrative life-history archetype MPMs spanning
+    plants and animals
 2.  Compared growth rates, life expectancy, and generation time across
     the tree of life
 3.  Visualized the fast-slow life history continuum

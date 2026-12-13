@@ -134,22 +134,50 @@ display(cond_adult)
 println("Stable distribution: ", round.(stable_distribution(cond_adult), digits=3))
 ```
 
-## Connecting to Time-Lagged MPMs
+## Round-Trip Verification and Distinction from Time-Lagged MPMs
 
-The `LaggedMPM` type in MatrixProjectionModels.jl represents these historical matrices. The `expand_lag_matrix()` function from StructuredPopulationCore builds the expanded matrix, and `conditional_ahistorical()` reverses the process:
+A **historical (second-order Markov) matrix** of size $n^2 \times n^2$ indexes *individual* state pairs $(s_{t-1}, s_t) \to (s_t, s_{t+1})$. This is structurally distinct from a **population-level time-lagged MPM** (`LaggedMPM` and `expand_lag_matrix(P, F)` in `StructuredPopulationCore`, see Vignette 12), which builds a $(L+1)n \times (L+1)n$ block-companion matrix $\begin{pmatrix} \mathbf{P} & \mathbf{F} \\ \mathbf{I} & \mathbf{0} \end{pmatrix}$ for delayed cohort equations $\mathbf{n}(t+1) = \mathbf{P}\mathbf{n}(t) + \mathbf{F}\mathbf{n}(t-1)$.
+
+To round-trip an ahistorical $n \times n$ matrix $\mathbf{A}$ through `conditional_ahistorical()`, we expand $\mathbf{A}$ into its true $n^2 \times n^2$ no-memory historical layout where every previous-stage block applies the same transition matrix $\mathbf{A}$:
 
 ```{julia}
-# Round-trip: ahistorical → lagged → conditional extraction
+function expand_historical(A::AbstractMatrix)
+    n = size(A, 1)
+    H = zeros(eltype(A), n^2, n^2)
+    for prev in 1:n, curr in 1:n
+        col = (prev - 1) * n + curr
+        for next in 1:n
+            row = (curr - 1) * n + next
+            H[row, col] = A[next, curr]
+        end
+    end
+    return H
+end
+
+# Round-trip: ahistorical → historical expansion → conditional extraction
 A_base = [0.3 3.0; 0.6 0.5]
-H_expanded = expand_lag_matrix(A_base)
-println("Expanded lag matrix from ahistorical A:")
+H_expanded = expand_historical(A_base)
+println("True historical expansion (4×4) from ahistorical A:")
 display(H_expanded)
 
-# Extract conditionals — should all be identical (no true memory)
+# Extract conditionals — all identical to A_base (no memory)
 conds = conditional_ahistorical(H_expanded, 2)
 println("\nConditional (prev=1): ", conds[1])
 println("Conditional (prev=2): ", conds[2])
+println("Matches A_base? ", all(c -> isapprox(c, A_base), conds))
+println("λ(A_base) = ", round(lambda(A_base), digits=6),
+        ", λ(H_expanded) = ", round(lambda(H_expanded), digits=6))
 println("History dep: $(round(history_dependence(H_expanded, 2), digits=8))")
+```
+
+By contrast, `expand_lag_matrix(P, F)` takes the two population-level lag kernels $(\mathbf{P}, \mathbf{F})$ and produces the block-companion matrix `[[P, F], [I, 0]]` (which is $2n \times 2n$ rather than $n^2 \times n^2$):
+
+```{julia}
+P_lag = [0.3 0.0; 0.6 0.5]
+F_lag = [0.0 3.0; 0.0 0.0]
+K_lag = expand_lag_matrix(P_lag, F_lag)
+println("Population-level lag-1 companion matrix (2n × 2n):")
+display(K_lag)
 ```
 
 ## References

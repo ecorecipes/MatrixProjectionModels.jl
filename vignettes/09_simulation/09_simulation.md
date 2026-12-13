@@ -110,21 +110,47 @@ In density-dependent models, the projection matrix is a function of
 current population size. This produces bounded, realistic population
 trajectories rather than unbounded exponential growth or decline.
 
+Note that the baseline desert tortoise matrix above is declining
+($\lambda \approx 0.934 < 1$), so density dependence would never bind —
+the population would decline toward $N^* = 0$ regardless of carrying
+capacity. To illustrate density regulation meaningfully, we construct a
+**recovering** population (`U_grow`, `F_grow`) with higher survival and
+fecundity ($\lambda_0 > 1$) that grows rapidly at low density until
+regulation caps abundance:
+
+``` julia
+# Recovering 5-stage tortoise population (λ₀ > 1 so density dependence binds)
+U_grow = [0.0    0.0    0.0    0.0    0.0
+          0.78   0.62   0.0    0.0    0.0
+          0.0    0.22   0.62   0.0    0.0
+          0.0    0.0    0.22   0.65   0.0
+          0.0    0.0    0.0    0.28   0.90]
+F_grow = [0.0  0.0  0.0  0.0  4.0
+          0.0  0.0  0.0  0.0  0.0
+          0.0  0.0  0.0  0.0  0.0
+          0.0  0.0  0.0  0.0  0.0
+          0.0  0.0  0.0  0.0  0.0]
+
+println("Low-density growth rate λ₀ = ", round(lambda(U_grow + F_grow), digits=4))
+```
+
+    Low-density growth rate λ₀ = 1.1544
+
 ### Ceiling Model
 
 The simplest density dependence: vital rates decline when the population
 exceeds a carrying capacity $K$.
 
 ``` julia
-K = 500.0  # carrying capacity
+K = 500.0  # carrying capacity threshold
 
 # Matrix function: reduce survival when N > K
 function dd_matrix(n, p, t)
     N = sum(n)
     # Reduce survival proportionally when N exceeds K
     density_effect = min(1.0, K / max(N, 1.0))
-    U_dd = U * density_effect
-    return U_dd + F
+    U_dd = U_grow * density_effect
+    return U_dd + F_grow
 end
 
 prob_dd = MPMProblem(
@@ -144,10 +170,10 @@ plot(0:200, total_dd,
     xlabel="Year", ylabel="Total population",
     title="Density-dependent dynamics (ceiling model, K=$K)",
     label="N(t)", linewidth=2, color=:blue)
-hline!([K], label="Carrying capacity K", linestyle=:dash, color=:red)
+hline!([K], label="Threshold K", linestyle=:dash, color=:red)
 ```
 
-![](09_simulation_files/figure-commonmark/cell-8-output-1.svg)
+![](09_simulation_files/figure-commonmark/cell-9-output-1.svg)
 
 ### Beverton-Holt Density Dependence
 
@@ -158,14 +184,14 @@ Beverton-Holt function:
 function bh_matrix(n, p, t)
     N = sum(n)
     # Beverton-Holt fecundity reduction
-    f_max = 1.3  # maximum per-capita fecundity (adult stage)
+    f_max = 4.0    # maximum per-capita fecundity (adult stage)
     alpha = 0.005  # strength of density dependence
     f_dd = f_max / (1.0 + alpha * N)
 
     F_dd = zeros(5, 5)
     F_dd[1, 5] = f_dd
 
-    return U + F_dd
+    return U_grow + F_dd
 end
 
 prob_bh = MPMProblem(
@@ -187,12 +213,12 @@ plot(0:300, total_bh,
     label="N(t)", linewidth=2, color=:purple)
 ```
 
-![](09_simulation_files/figure-commonmark/cell-10-output-1.svg)
+![](09_simulation_files/figure-commonmark/cell-11-output-1.svg)
 
 ### Finding Equilibrium
 
-At equilibrium, $\lambda(\mathbf{A}(N^*)) = 1$. We can find $N^*$ by
-running the density-dependent model to convergence:
+At a positive equilibrium $N^* > 0$, $\lambda(\mathbf{A}(N^*)) = 1$. We
+can find $N^*$ by running the density-dependent model to convergence:
 
 ``` julia
 N_star = total_bh[end]
@@ -204,8 +230,8 @@ lambda_eq = lambda(A_eq)
 println("λ at equilibrium = ", round(lambda_eq, digits=6))
 ```
 
-    Equilibrium population N* ≈ 0.0
-    λ at equilibrium = 0.93399
+    Equilibrium population N* ≈ 1473.2
+    λ at equilibrium = 1.000001
 
 ## Population Viability Analysis (PVA)
 
@@ -263,7 +289,7 @@ hline!(p, [quasi_ext_threshold], label="Quasi-extinction threshold",
 p
 ```
 
-![](09_simulation_files/figure-commonmark/cell-13-output-1.svg)
+![](09_simulation_files/figure-commonmark/cell-14-output-1.svg)
 
 ## SciML Integration
 
@@ -276,7 +302,7 @@ prob_sciml = to_discrete_problem(prob)
 println("SciML problem type: ", typeof(prob_sciml))
 ```
 
-    SciML problem type: SciMLBase.DiscreteProblem{Vector{Float64}, Tuple{Int64, Int64}, false, Nothing, SciMLBase.DiscreteFunction{false, SciMLBase.FullSpecialize, MatrixProjectionModels.var"#to_discrete_problem##0#to_discrete_problem##1"{Matrix{Float64}}, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing, Nothing}, Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}
+    SciML problem type: SciMLBase.DiscreteProblem{Vector{Float64}, Tuple{Int64, Int64}, false, Nothing, SciMLBase.DiscreteFunction{false, SciMLBase.AutoSpecialize, MatrixProjectionModels.var"#to_discrete_problem##0#to_discrete_problem##1"{Matrix{Float64}}, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing, Nothing}, Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}
 
 ## Comparing Management Scenarios
 
@@ -322,7 +348,7 @@ end
 p
 ```
 
-![](09_simulation_files/figure-commonmark/cell-15-output-1.svg)
+![](09_simulation_files/figure-commonmark/cell-16-output-1.svg)
 
 The scenario comparison confirms the perturbation analysis from the
 previous vignette: improving juvenile/adult survival has a much larger

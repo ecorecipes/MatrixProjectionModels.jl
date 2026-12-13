@@ -73,14 +73,15 @@ using Printf
 ## Model Formulation
 
 The population state vector $\mathbf{X}_t = (E_t, N_t, A_t)^\top$
-evolves by
-$$\mathbf{X}_{t+1} = \mathbf{M}_t \, \mathbf{X}_t$$
-where the weekly transition matrix is
-$$\mathbf{M}_t = \begin{pmatrix}
+evolves by $$
+\mathbf{X}_{t+1} = \mathbf{M}_t \, \mathbf{X}_t
+$$ where the weekly transition matrix is $$
+\mathbf{M}_t = \begin{pmatrix}
 1 - \mu_E - \gamma_{E,t} & 0 & \beta_t \\
 \gamma_{E,t} & 1 - \mu_N - \gamma_{N,t} & 0 \\
 0 & \gamma_{N,t} & 1 - \mu_A - \delta
-\end{pmatrix}.$$
+\end{pmatrix}.
+$$
 
 The parameters are:
 
@@ -96,9 +97,8 @@ The parameters are:
 | $K$        | Carrying capacity                            | 5 × 10⁶ |
 
 Parameters are from Wenninger and Hall (2007) (fecundity), Liu and Tsai
-(2000) (mortality), and <span class="nocase">García et al.</span> (2016)
-(transition rates). Initial conditions: $E_0 = 100$, $N_0 = 50$,
-$A_0 = 20$.
+(2000) (mortality), and García et al. (2016) (transition rates). Initial
+conditions: $E_0 = 100$, $N_0 = 50$, $A_0 = 20$.
 
 ``` julia
 # Basal demographic parameters
@@ -217,9 +217,10 @@ environmental forcing from the tabulated data.
 
 ### Environmental Profiles
 
-Temperature and humidity follow cosine seasonal profiles:
-$$T(t) = 31.05 + 6.05 \cos\!\left(\frac{2\pi(t - 13)}{52}\right), \qquad
-H(t) = 53.25 + 13.75 \cos\!\left(\frac{2\pi t}{52}\right).$$
+Temperature and humidity follow cosine seasonal profiles: $$
+T(t) = 31.05 + 6.05 \cos\!\left(\frac{2\pi(t - 13)}{52}\right), \qquad
+H(t) = 53.25 + 13.75 \cos\!\left(\frac{2\pi t}{52}\right).
+$$
 
 These match all seven tabulated data points in Table 2 of
 Ramírez-Ramírez et al. (2026) to within rounding precision.
@@ -359,7 +360,9 @@ population vector to the matrix function at each step. The paper lists a
 carrying capacity $K = 5 \times 10^6$ in Table 1 and we include logistic
 density dependence on fecundity:
 
-$$\beta_t^{\text{eff}} = \beta_t \cdot \max\!\left(0,\; 1 - \frac{E_t + N_t + A_t}{K}\right).$$
+$$
+\beta_t^{\text{eff}} = \beta_t \cdot \max\!\left(0,\; 1 - \frac{E_t + N_t + A_t}{K}\right).
+$$
 
 ``` julia
 function build_matrix(n, p, t)
@@ -512,49 +515,95 @@ annotate!(40, 1.05, text("ρ = 1 (threshold)", 9, :left))
 
 ### Annual Product Matrix
 
-For a periodically forced system, the correct asymptotic growth metric
-is the dominant eigenvalue of the **annual monodromy matrix**
-$P = M_{52} M_{51} \cdots M_1$ (Caswell 2001). This accounts for the
-cumulative effect of favourable and unfavourable periods.
+For a linear periodically forced system, the asymptotic annual growth
+metric is the dominant eigenvalue of the **annual monodromy matrix**
+$P_0 = M_{51}(\mathbf{0}) M_{50}(\mathbf{0}) \cdots M_0(\mathbf{0})$
+evaluated in the low-density (density-independent) invasion limit
+(Caswell 2001). This accounts for the cumulative effect of favourable
+and unfavourable periods across the full 52-week cycle.
+
+By contrast, multiplying density-dependent matrices $M_t(\mathbf{u}_t)$
+along the Year-1 colonization trajectory (`sol_seasonal`) reflects the
+transient expansion from $N_0 = 170$ up toward $K = 5 \times 10^6$
+(yielding a large transient multiplier $\approx 2.02 \times 10^4$). Once
+the population enters the regulated regime near $K$ (after Year 1),
+density dependence reduces the effective annual multiplier to
+$\approx 1$ (with mild multi-year overcompensatory oscillations around
+$4.3\text{--}4.6 \times 10^6$ driven by the steep discrete logistic
+cutoff).
 
 ``` julia
-P = Matrix{Float64}(I, 3, 3)
+# 1. Low-density (linearised) annual monodromy matrix P_0 at N = 0
+P_inv = Matrix{Float64}(I, 3, 3)
 for t in 0:51
-    P = build_matrix(sol_seasonal.u[t+1], nothing, t) * P
+    P_inv = build_matrix(zeros(3), nothing, t) * P_inv
 end
+ea_inv = eigen(P_inv)
+λ_inv = maximum(abs.(ea_inv.values))
+println("Low-density invasion monodromy λ_annual: ", round(λ_inv, sigdigits=6))
+println("Equivalent weekly invasion rate:         ", round(λ_inv^(1/52), sigdigits=6))
 
-ea_annual = eigen(P)
-λ_annual = maximum(abs.(ea_annual.values))
-println("Annual monodromy matrix eigenvalues: ", round.(abs.(ea_annual.values), digits=4))
-println("Annual multiplier (dominant λ): ", round(λ_annual, sigdigits=6))
-println("Equivalent weekly growth rate:  ", round(λ_annual^(1/52), sigdigits=6))
-
-if λ_annual > 1
-    println("→ System is expansive over the annual cycle")
-else
-    println("→ System is contractive over the annual cycle")
+# 2. Year-1 transient product along sol_seasonal (starting from N0 = 170 << K)
+P_yr1 = Matrix{Float64}(I, 3, 3)
+for t in 0:51
+    P_yr1 = build_matrix(sol_seasonal.u[t+1], nothing, t) * P_yr1
 end
+λ_yr1 = maximum(abs.(eigvals(P_yr1)))
+println("Year-1 colonization transient λ:         ", round(λ_yr1, sigdigits=6))
+
+# 3. Regulated multi-year regime near K (Year 5 product)
+u_reg = copy(n0)
+for yr in 1:4
+    for t in 0:51
+        u_reg = build_matrix(u_reg, nothing, t) * u_reg
+    end
+end
+P_reg = Matrix{Float64}(I, 3, 3)
+for t in 0:51
+    Mt = build_matrix(u_reg, nothing, t)
+    P_reg = Mt * P_reg
+    u_reg = Mt * u_reg
+end
+λ_reg = maximum(abs.(eigvals(P_reg)))
+println("Regulated Year-5 annual product λ:       ", round(λ_reg, sigdigits=4),
+        "  (N_end = ", round(sum(u_reg) / 1e6, digits=2), "M)")
 ```
 
-    Annual monodromy matrix eigenvalues: [0.0, 0.0, 20228.6145]
-    Annual multiplier (dominant λ): 20228.6
-    Equivalent weekly growth rate:  1.21006
-    → System is expansive over the annual cycle
+    Low-density invasion monodromy λ_annual: 540858.0
+    Equivalent weekly invasion rate:         1.289
+    Year-1 colonization transient λ:         20228.6
+    Regulated Year-5 annual product λ:       1.007  (N_end = 4.48M)
+
+The low-density invasion monodromy eigenvalue
+($\lambda_{\text{annual}} \approx 5.41 \times 10^5$, weekly equivalent
+$\approx 1.29$) confirms that *D. citri* is strongly supercritical at
+low density despite the summer contraction, whereas density regulation
+brings the long-term annual multiplier down to $\approx 1$.
 
 ### Critical Fertility Threshold
 
-The paper identifies $\beta_t \approx 30$ eggs·adult⁻¹·week⁻¹ as a
-supercritical threshold. We verify this by computing the spectral radius
-of the constant-parameter matrix for a range of $\beta$ values.
+For the constant-parameter matrix $M(\beta)$, the net reproductive rate
+has the exact closed form $$
+R_0(\beta) = \beta \cdot \frac{\gamma_E}{\mu_E + \gamma_E} \cdot \frac{\gamma_N}{\mu_N + \gamma_N} \cdot \frac{1}{\mu_A + \delta} = \beta \cdot \frac{0.3}{0.5} \cdot \frac{0.2}{0.4} \cdot \frac{1}{0.15} = 2\beta,
+$$ so the exact persistence threshold $\rho(M) = 1$ (equivalently
+$R_0 = 1$) occurs at $\beta_{\text{crit}} = 0.5$ eggs·adult⁻¹·week⁻¹.
+(Note that Ramírez-Ramírez et al. (2026) qualitatively cites
+$\beta \approx 30$ as a supercritical benchmark, reflecting high
+peak-season oviposition rather than the mathematical persistence
+threshold of the constant-parameter matrix.) We verify the exact
+threshold numerically on a fine fertility grid:
 
 ``` julia
-β_range = 0:1:80
+β_crit_exact = (μ_E + γ_E) * (μ_N + γ_N) * (μ_A + δ) / (γ_E * γ_N)
+β_range = 0.0:0.05:5.0
 ρ_vs_β = [maximum(abs.(eigvals([1-μ_E-γ_E 0.0 b;
                                  γ_E 1-μ_N-γ_N 0.0;
                                  0.0 γ_N 1-μ_A-δ])))
            for b in β_range]
 
-β_crit = β_range[findfirst(ρ_vs_β .>= 1.0)]
+β_crit = β_range[findfirst(ρ -> ρ >= 1.0 - 1e-12, ρ_vs_β)]
+println("Analytical β_crit = ", round(β_crit_exact, digits=4),
+        "  (grid β_crit = ", round(β_crit, digits=4), ")")
 
 plot(β_range, ρ_vs_β, lw=2.5, color=:darkblue,
      xlabel="β (eggs·adult⁻¹·week⁻¹)", ylabel="Spectral radius ρ(M)",
@@ -562,13 +611,16 @@ plot(β_range, ρ_vs_β, lw=2.5, color=:darkblue,
      label=false, size=(700, 350))
 hline!([1.0], ls=:dash, color=:black, lw=1.5, label="ρ = 1")
 vline!([β_crit], ls=:dot, color=:red, lw=1.5,
-       label=@sprintf("β_crit ≈ %d", β_crit))
+       label=@sprintf("β_crit = %.2f", β_crit))
 ```
 
-![](19_dcitri_dynamics_files/figure-commonmark/cell-18-output-1.svg)
+    Analytical β_crit = 0.5  (grid β_crit = 0.5)
 
-The critical fertility $\beta_\text{crit}$ at which $\rho(M) = 1$
-provides the discrete analogue of the epidemic threshold.
+![](19_dcitri_dynamics_files/figure-commonmark/cell-18-output-2.svg)
+
+The critical fertility $\beta_\text{crit} = 0.5$ eggs·adult⁻¹·week⁻¹ at
+which $\rho(M) = 1$ provides the discrete analogue of the epidemic
+threshold ($R_0 = 1$).
 
 ## Discussion
 
@@ -589,9 +641,13 @@ to model seasonally forced vector population dynamics. Key findings:
     growth assessment for this periodic system. Instantaneous spectral
     radii are diagnostic but not predictive of asymptotic behavior.
 
-4.  **The critical fertility threshold** ($\beta \approx 30$
-    eggs·adult⁻¹·week⁻¹) separates expansive from contractive regimes,
-    providing a target for intervention planning.
+4.  **The critical fertility threshold** of the constant-parameter
+    matrix is $\beta_{\text{crit}} = 0.5$ eggs·adult⁻¹·week⁻¹ (where
+    $R_0 = 2\beta = 1$ and $\rho(M) = 1$), far below the basal rate
+    $\beta = 50$ and the $\beta \approx 30$ benchmark cited in
+    Ramírez-Ramírez et al. (2026), underscoring how drastically
+    reproduction or immature survival must be suppressed to push the
+    vector below persistence.
 
 ### Limitations of the reconstruction
 
@@ -636,7 +692,7 @@ and Interpretation*. 2nd ed. Sinauer Associates.
 <div id="ref-garcia2016" class="csl-entry">
 
 García, Yesenia, Yaneth Patricia Ramos, Paola Andrea Sotelo, and
-Takumasa Kondo. 2016. “Biología de *Diaphorina Citri* (Hemiptera:
+Takumasa Kondo. 2016. “Biología de Diaphorina Citri (Hemiptera:
 Liviidae) Bajo Condiciones de Invernadero En Palmira, Colombia.”
 *Revista Colombiana de Entomología* 42 (1): 36–42.
 <https://doi.org/10.25100/socolen.v42i1.6667>.
@@ -681,9 +737,9 @@ En Relación Con El Ciclo de Cultivo.” *ISSN 2764-1317* 6 (1).
 <div id="ref-wenninger2007" class="csl-entry">
 
 Wenninger, Erik J., and David G. Hall. 2007. “Daily Timing of Mating and
-Age at Reproductive Maturity in *Diaphorina Citri* (Hemiptera:
+Age at Reproductive Maturity in Diaphorina Citri (Hemiptera:
 Psyllidae).” *Florida Entomologist* 90 (4): 715–22.
-<https://doi.org/10.1653/0015-4040(2007)90[715:DTOMAA]2.0.CO;2>.
+[https://doi.org/10.1653/0015-4040(2007)90\[715:DTOMAA\]2.0.CO;2](https://doi.org/10.1653/0015-4040(2007)90[715:DTOMAA]2.0.CO;2).
 
 </div>
 

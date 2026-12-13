@@ -1,27 +1,32 @@
 # Density-Dependent Projection
+Simon Frost
 
 ## Overview
 
-Density dependence is fundamental to population regulation. MatrixProjectionModels.jl provides pre-built density response functions that modify vital rates as a function of population size, enabling realistic density-dependent projections.
+Density dependence is fundamental to population regulation.
+MatrixProjectionModels.jl provides pre-built density response functions
+that modify vital rates as a function of population size, enabling
+realistic density-dependent projections.
 
-This vignette covers:
-- The four classical density response functions (Ricker, Beverton-Holt, Usher, Logistic)
-- `DensityVitalRateSpec` for per-vital-rate specification
-- Density-dependent projection using `apply_density()`
-- Theta-logistic for generalized regulation
+This vignette covers: - The four classical density response functions
+(Ricker, Beverton-Holt, Usher, Logistic) - `DensityVitalRateSpec` for
+per-vital-rate specification - Density-dependent projection using
+`apply_density()` - Theta-logistic for generalized regulation
 
 ## Setup
 
-```@example mpm
+``` julia
 using MatrixProjectionModels
+using Statistics
 using Plots
 ```
 
 ## Density Response Functions
 
-Each function takes population density $N$ and returns a multiplicative modifier $f(N) \in [0, \infty)$:
+Each function takes population density $N$ and returns a multiplicative
+modifier $f(N) \in [0, \infty)$:
 
-```@example mpm
+``` julia
 N_range = 0:1:500
 
 # Ricker: f(N) = exp(α - β×N)
@@ -43,11 +48,13 @@ plot(N_range, [r.(N_range) bh.(N_range) u.(N_range) lg.(N_range)],
      ylim=(0, 1.2))
 ```
 
+![](23_density_dependence_files/figure-commonmark/cell-3-output-1.svg)
+
 ## Biological Interpretation
 
 | Function | Type | Behavior | Best for |
-|----------|------|----------|----------|
-| Ricker | Overcompensatory | Can overshoot (f < starting) | Fish, insects |
+|----|----|----|----|
+| Ricker | Overcompensatory | Can overshoot (f \< starting) | Fish, insects |
 | Beverton-Holt | Compensatory | Monotone decrease, bounded | Contest competition |
 | Usher | Sigmoidal | Threshold-like transition | Sudden resource limits |
 | Logistic | Linear | Simple linear decrease to K | General regulation |
@@ -56,7 +63,7 @@ plot(N_range, [r.(N_range) bh.(N_range) u.(N_range) lg.(N_range)],
 
 The theta-logistic generalizes linear logistic with a shape parameter:
 
-```@example mpm
+``` julia
 thetas = [0.25, 0.5, 1.0, 2.0, 4.0]
 plot(title="Theta-Logistic: f(N) = max(0, 1 - (N/K)^θ)",
      xlabel="N", ylabel="f(N)", legend=:topright)
@@ -66,15 +73,16 @@ for θ in thetas
 end
 ```
 
-- θ < 1: strong regulation at low density (concave)
+- θ \< 1: strong regulation at low density (concave)
 - θ = 1: standard linear logistic
-- θ > 1: weak regulation until near K (convex)
+- θ \> 1: weak regulation until near K (convex)
 
 ## Per-Vital-Rate Density Specification
 
-Different vital rates often respond differently to density. `DensityVitalRateSpec` assigns a response function to each:
+Different vital rates often respond differently to density.
+`DensityVitalRateSpec` assigns a response function to each:
 
-```@example mpm
+``` julia
 spec = DensityVitalRateSpec(
     survival = BevertonHoltDensity(α=1.0, β=0.005),
     fecundity = RickerDensity(α=0.0, β=0.008),
@@ -86,9 +94,12 @@ println("Survival modifier at N=100: ", round(spec.survival(100), digits=3))
 println("Fecundity modifier at N=100: ", round(spec.fecundity(100), digits=3))
 ```
 
+    Survival modifier at N=100: 0.667
+    Fecundity modifier at N=100: 0.449
+
 ## Density-Dependent Projection
 
-```@example mpm
+``` julia
 # 3-stage Leslie matrix (density-independent baseline)
 A = [0.0 2.0 5.0;
      0.6 0.0 0.0;
@@ -100,7 +111,6 @@ spec = DensityVitalRateSpec(
 )
 
 # Manual density-dependent projection
-using Statistics
 n = [50.0, 30.0, 20.0]
 T_steps = 100
 pop_history = zeros(T_steps + 1)
@@ -109,7 +119,7 @@ pop_history[1] = sum(n)
 for t in 1:T_steps
     N = sum(n)
     A_dd = apply_density(spec, A, N; fec_rows=[1])
-    global n = A_dd * n
+    n = A_dd * n
     pop_history[t + 1] = sum(n)
 end
 
@@ -118,17 +128,23 @@ plot(pop_history, xlabel="Time", ylabel="Total population",
      legend=false, lw=2)
 ```
 
+![](23_density_dependence_files/figure-commonmark/cell-6-output-1.svg)
+
 ## Equilibrium Analysis
 
-```@example mpm
+``` julia
 println("Initial population: $(pop_history[1])")
 println("Final population:   $(round(pop_history[end], digits=1))")
 println("Approximate K:      $(round(mean(pop_history[80:end]), digits=1))")
 ```
 
+    Initial population: 100.0
+    Final population:   113.0
+    Approximate K:      113.0
+
 ## Comparing Density Response Functions
 
-```@example mpm
+``` julia
 specs = [
     ("Ricker survival" , DensityVitalRateSpec(survival=RickerDensity(α=0.0, β=0.004), fecundity=ConstantDensity())),
     ("BH survival",      DensityVitalRateSpec(survival=BevertonHoltDensity(α=1.0, β=0.004), fecundity=ConstantDensity())),
@@ -155,4 +171,5 @@ end
 ## References
 
 - Caswell, H. (2001) *Matrix Population Models*, Ch. 16. Sinauer.
-- Shefferson, R.P. & Ehrlen, J. (2023) lefko3: Historical MPMs. R package.
+- Shefferson, R.P. & Ehrlen, J. (2023) lefko3: Historical MPMs. R
+  package.

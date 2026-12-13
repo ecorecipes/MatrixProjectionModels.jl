@@ -22,6 +22,7 @@ This vignette covers:
 
 ```{julia}
 using MatrixProjectionModels
+using Statistics
 using Plots
 ```
 

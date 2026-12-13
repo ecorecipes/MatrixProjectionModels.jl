@@ -1,12 +1,20 @@
 # Comparative Demography with COMPADRE and COMADRE
+Simon Frost
 
 ## Overview
 
-The COMPADRE Plant Matrix Database and COMADRE Animal Matrix Database together contain thousands of published matrix population models spanning the tree of life. This vignette demonstrates **comparative demographic analysis** — using MPMs from multiple species to explore life history patterns, survivorship strategies, and the fast-slow continuum. We use matrices embedded directly from these databases (a future version will use the COMPADRE extension for automated download and parsing).
+The COMPADRE Plant Matrix Database and COMADRE Animal Matrix Database
+together contain thousands of published matrix population models
+spanning the tree of life. This vignette demonstrates **comparative
+demographic analysis** — using 10 illustrative life-history archetype
+MPMs spanning fast-to-slow strategies to explore life history patterns,
+survivorship strategies, and the fast-slow continuum (for loading live
+COMPADRE/COMADRE database records directly, see Vignette 18 and
+`CompadreExt`).
 
 ## Setup
 
-```@example mpm
+``` julia
 using MatrixProjectionModels
 using Plots
 using LinearAlgebra
@@ -15,9 +23,11 @@ using Statistics
 
 ## Species Collection
 
-We assemble MPMs from 10 species spanning a wide range of life history strategies, drawn from COMPADRE and COMADRE.
+We assemble 10 illustrative life-history archetype MPMs spanning a wide
+range of plant and animal life-history strategies (inspired by COMPADRE
+and COMADRE).
 
-```@example mpm
+``` julia
 # Helper: build species entry
 function make_species(name, taxon, U, F)
     A = U + F
@@ -138,9 +148,21 @@ push!(species, make_species("Great ape", :animal,
      0.0  0.0  0.0   0.0]))
 ```
 
+    10-element Vector{Any}:
+     (name = "Annual herb", taxon = :plant, U = [0.0 0.0; 0.4 0.0], F = [0.0 8.0; 0.0 0.0], A = [0.0 8.0; 0.4 0.0], mpm = MatrixProjectionModel{Float64} (2 stages))
+     (name = "Perennial grass", taxon = :plant, U = [0.2 0.0 0.0; 0.3 0.55 0.0; 0.0 0.15 0.8], F = [0.0 0.0 3.0; 0.0 0.0 0.0; 0.0 0.0 0.0], A = [0.2 0.0 3.0; 0.3 0.55 0.0; 0.0 0.15 0.8], mpm = MatrixProjectionModel{Float64} (3 stages))
+     (name = "Succulent", taxon = :plant, U = [0.05 0.0 0.0 0.0; 0.1 0.7 0.0 0.0; 0.0 0.1 0.85 0.0; 0.0 0.0 0.05 0.9], F = [0.0 0.0 0.0 50.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0], A = [0.05 0.0 0.0 50.0; 0.1 0.7 0.0 0.0; 0.0 0.1 0.85 0.0; 0.0 0.0 0.05 0.9], mpm = MatrixProjectionModel{Float64} (4 stages))
+     (name = "Temperate tree", taxon = :plant, U = [0.4 0.0 0.0 0.0; 0.1 0.75 0.0 0.0; 0.0 0.05 0.92 0.0; 0.0 0.0 0.03 0.98], F = [0.0 0.0 2.0 40.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0], A = [0.4 0.0 2.0 40.0; 0.1 0.75 0.0 0.0; 0.0 0.05 0.92 0.0; 0.0 0.0 0.03 0.98], mpm = MatrixProjectionModel{Float64} (4 stages))
+     (name = "Tropical palm", taxon = :plant, U = [0.3 0.0 … 0.0 0.0; 0.05 0.6 … 0.0 0.0; … ; 0.0 0.0 … 0.9 0.0; 0.0 0.0 … 0.05 0.95], F = [0.0 0.0 … 5.0 30.0; 0.0 0.0 … 0.0 0.0; … ; 0.0 0.0 … 0.0 0.0; 0.0 0.0 … 0.0 0.0], A = [0.3 0.0 … 5.0 30.0; 0.05 0.6 … 0.0 0.0; … ; 0.0 0.0 … 0.9 0.0; 0.0 0.0 … 0.05 0.95], mpm = MatrixProjectionModel{Float64} (5 stages))
+     (name = "Songbird", taxon = :animal, U = [0.0 0.0 0.0; 0.35 0.0 0.0; 0.0 0.55 0.55], F = [0.0 1.5 2.5; 0.0 0.0 0.0; 0.0 0.0 0.0], A = [0.0 1.5 2.5; 0.35 0.0 0.0; 0.0 0.55 0.55], mpm = MatrixProjectionModel{Float64} (3 stages))
+     (name = "Desert tortoise", taxon = :animal, U = [0.0 0.0 … 0.0 0.0; 0.716 0.567 … 0.0 0.0; … ; 0.0 0.0 … 0.604 0.0; 0.0 0.0 … 0.235 0.817], F = [0.0 0.0 … 0.0 1.3; 0.0 0.0 … 0.0 0.0; … ; 0.0 0.0 … 0.0 0.0; 0.0 0.0 … 0.0 0.0], A = [0.0 0.0 … 0.0 1.3; 0.716 0.567 … 0.0 0.0; … ; 0.0 0.0 … 0.604 0.0; 0.0 0.0 … 0.235 0.817], mpm = MatrixProjectionModel{Float64} (5 stages))
+     (name = "Sea turtle", taxon = :animal, U = [0.0 0.0 … 0.0 0.0; 0.6747 0.737 … 0.0 0.0; … ; 0.0 0.0 … 0.6907 0.0; 0.0 0.0 … 0.0518 0.8091], F = [0.0 0.0 … 0.0 127.0; 0.0 0.0 … 0.0 0.0; … ; 0.0 0.0 … 0.0 0.0; 0.0 0.0 … 0.0 0.0], A = [0.0 0.0 … 0.0 127.0; 0.6747 0.737 … 0.0 0.0; … ; 0.0 0.0 … 0.6907 0.0; 0.0 0.0 … 0.0518 0.8091], mpm = MatrixProjectionModel{Float64} (5 stages))
+     (name = "Elk", taxon = :animal, U = [0.0 0.0 0.0 0.0; 0.6 0.0 0.0 0.0; 0.0 0.75 0.88 0.0; 0.0 0.0 0.05 0.85], F = [0.0 0.0 0.3 0.5; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0], A = [0.0 0.0 0.3 0.5; 0.6 0.0 0.0 0.0; 0.0 0.75 0.88 0.0; 0.0 0.0 0.05 0.85], mpm = MatrixProjectionModel{Float64} (4 stages))
+     (name = "Great ape", taxon = :animal, U = [0.0 0.0 0.0 0.0; 0.7 0.0 0.0 0.0; 0.0 0.9 0.92 0.0; 0.0 0.0 0.05 0.95], F = [0.0 0.0 0.05 0.15; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0], A = [0.0 0.0 0.05 0.15; 0.7 0.0 0.0 0.0; 0.0 0.9 0.92 0.0; 0.0 0.0 0.05 0.95], mpm = MatrixProjectionModel{Float64} (4 stages))
+
 ## Growth Rates Across Species
 
-```@example mpm
+``` julia
 lambdas = [lambda(sp.mpm) for sp in species]
 names = [sp.name for sp in species]
 colors = [sp.taxon == :plant ? :forestgreen : :steelblue for sp in species]
@@ -151,11 +173,15 @@ bar(names, lambdas,
 hline!([1.0], linestyle=:dash, color=:red, label="λ = 1")
 ```
 
+![](10_comparative_files/figure-commonmark/cell-4-output-1.svg)
+
 ## The Fast-Slow Continuum
 
-The most fundamental pattern in comparative demography: species fall along a continuum from "fast" (short-lived, early reproduction, high fecundity) to "slow" (long-lived, delayed reproduction, low fecundity).
+The most fundamental pattern in comparative demography: species fall
+along a continuum from “fast” (short-lived, early reproduction, high
+fecundity) to “slow” (long-lived, delayed reproduction, low fecundity).
 
-```@example mpm
+``` julia
 le_vals = Float64[]
 gt_vals = Float64[]
 
@@ -175,9 +201,11 @@ plot!(identity, 0, maximum(le_vals)*1.2, linestyle=:dot, color=:gray,
     label=false)
 ```
 
+![](10_comparative_files/figure-commonmark/cell-5-output-1.svg)
+
 ## Survivorship Curve Comparison
 
-```@example mpm
+``` julia
 p = plot(xlabel="Relative lifespan", ylabel="Survivorship l(x)",
     title="Survivorship curves across species",
     yscale=:log10, ylims=(1e-4, 1.5), legend=:outerright, size=(800, 400))
@@ -192,9 +220,11 @@ end
 p
 ```
 
+![](10_comparative_files/figure-commonmark/cell-6-output-1.svg)
+
 ## Vital Rate Profiles
 
-```@example mpm
+``` julia
 n = length(species)
 profiles = zeros(n, 4)
 
@@ -221,11 +251,15 @@ plot!(p_vr, xticks=(1:n, names), xrotation=45)
 p_vr
 ```
 
+![](10_comparative_files/figure-commonmark/cell-7-output-1.svg)
+
 ## Elasticity Patterns
 
-A classic finding from comparative demography (Silvertown et al. 1993): species cluster in a triangle defined by elasticity of survival, growth, and fecundity.
+A classic finding from comparative demography (Silvertown et al. 1993):
+species cluster in a triangle defined by elasticity of survival, growth,
+and fecundity.
 
-```@example mpm
+``` julia
 e_surv = Float64[]
 e_growth = Float64[]
 e_fec = Float64[]
@@ -252,11 +286,14 @@ scatter(e_fec, e_surv,
 plot!([0, 1], [1, 0], linestyle=:dot, color=:gray, label=false)
 ```
 
-Trees and great apes cluster at high survival elasticity; annuals and songbirds at high fecundity elasticity.
+![](10_comparative_files/figure-commonmark/cell-8-output-1.svg)
+
+Trees and great apes cluster at high survival elasticity; annuals and
+songbirds at high fecundity elasticity.
 
 ## Life History Trait Dashboard
 
-```@example mpm
+``` julia
 trait_table = []
 for sp in species
     le = life_expect_mean(sp.U; start=1)
@@ -288,11 +325,26 @@ for t in trait_table
 end
 ```
 
-## Keyfitz's Entropy and Survivorship Shape
+    Species             Taxon   λ       Life exp  Gen time  R₀      Longevity Entropy H
+    ------------------------------------------------------------------------------------
+    Annual herb         plant   1.789   1.4       2.0       3.2     2         0.262
+    Perennial grass     plant   1.085   2.7       7.7       1.88    16        1.035
+    Succulent           plant   1.114   1.8       16.3      5.85    17        1.169
+    Temperate tree      plant   1.119   3.4       28.8      25.83   38        1.437
+    Tropical palm       plant   1.006   1.8       34.6      1.25    9         0.748
+    Songbird            animal  1.151   1.8       3.3       1.59    7         0.744
+    Desert tortoise     animal  0.934   3.7       15.1      0.36    18        0.9
+    Sea turtle          animal  0.971   4.0       17.0      0.6     17        0.885
+    Elk                 animal  1.052   6.6       11.0      1.75    38        1.237
+    Great ape           animal  1.018   17.5      25.8      1.58    93        1.169
 
-Keyfitz's entropy $H$ characterizes survivorship shape: $H < 1$ (Type I, convex), $H \approx 1$ (Type II, exponential), $H > 1$ (Type III, concave).
+## Keyfitz’s Entropy and Survivorship Shape
 
-```@example mpm
+Keyfitz’s entropy $H$ characterizes survivorship shape: $H < 1$ (Type I,
+convex), $H \approx 1$ (Type II, exponential), $H > 1$ (Type III,
+concave).
+
+``` julia
 H_vals = [t.entropy for t in trait_table]
 
 bar(names, H_vals,
@@ -303,11 +355,15 @@ bar(names, H_vals,
 hline!([1.0], linestyle=:dash, color=:red, label="Type II (H=1)")
 ```
 
+![](10_comparative_files/figure-commonmark/cell-10-output-1.svg)
+
 ## Net Reproductive Rate vs Generation Time
 
-This relationship captures the pace of life: high $R_0$ with short generation time (fast species) vs. low $R_0$ with long generation time (slow species).
+This relationship captures the pace of life: high $R_0$ with short
+generation time (fast species) vs. low $R_0$ with long generation time
+(slow species).
 
-```@example mpm
+``` julia
 R0_vals = [t.R0 for t in trait_table]
 gt_vals2 = [t.gen_time for t in trait_table]
 
@@ -321,17 +377,22 @@ scatter(gt_vals2, R0_vals,
     yscale=:log10)
 ```
 
+![](10_comparative_files/figure-commonmark/cell-11-output-1.svg)
+
 ## Summary
 
 In this vignette we:
 
-1. Assembled 10 species from COMPADRE (plants) and COMADRE (animals)
-2. Compared growth rates, life expectancy, and generation time across the tree of life
-3. Visualized the fast-slow life history continuum
-4. Compared survivorship curves (Deevey types I, II, III)
-5. Analyzed vital rate and elasticity profiles across species
-6. Reproduced the Silvertown et al. (1993) elasticity triangle
-7. Built a comprehensive life history trait dashboard
-8. Demonstrated that comparative demography reveals universal life history trade-offs
+1.  Assembled 10 illustrative life-history archetype MPMs spanning
+    plants and animals
+2.  Compared growth rates, life expectancy, and generation time across
+    the tree of life
+3.  Visualized the fast-slow life history continuum
+4.  Compared survivorship curves (Deevey types I, II, III)
+5.  Analyzed vital rate and elasticity profiles across species
+6.  Reproduced the Silvertown et al. (1993) elasticity triangle
+7.  Built a comprehensive life history trait dashboard
+8.  Demonstrated that comparative demography reveals universal life
+    history trade-offs
 
 This completes the vignette series for MatrixProjectionModels.jl.

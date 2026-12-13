@@ -153,11 +153,11 @@ println("Mean stasis:      ", round(vr_stasis(U), digits=4))
 println("Mean fecundity:   ", round(vr_fecundity(U, F), digits=4))
 ```
 
-    Mean survival:    0.7443
-    Mean growth:      0.1104
-    Mean shrinkage:   0.1268
-    Mean stasis:      0.7629
-    Mean fecundity:   184.2464
+    Mean survival:    0.57
+    Mean growth:      0.4177
+    Mean shrinkage:   0.0504
+    Mean stasis:      0.6255
+    Mean fecundity:   285.7143
 
 ### Custom Weights
 
