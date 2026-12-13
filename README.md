@@ -51,17 +51,25 @@ sol = solve(prob, DirectIteration())
 
 ## Installation
 
-This package is not yet registered in the Julia General registry. Install directly from GitHub (the [StructuredPopulationCore.jl](https://github.com/ecorecipes/StructuredPopulationCore.jl) dependency must be installed first):
+Install `MatrixProjectionModels.jl` (and its internal dependency `StructuredPopulationCore`, hosted in [ProjectionModels.jl](https://github.com/ecorecipes/ProjectionModels.jl)) via [EcorecipesRegistry](https://github.com/ecorecipes/EcorecipesRegistry):
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/ecorecipes/StructuredPopulationCore.jl")
+Pkg.Registry.add(url="https://github.com/ecorecipes/EcorecipesRegistry.git")
+Pkg.add("MatrixProjectionModels")
+```
+
+Or install directly from GitHub:
+
+```julia
+using Pkg
+Pkg.add(url="https://github.com/ecorecipes/ProjectionModels.jl")
 Pkg.add(url="https://github.com/ecorecipes/MatrixProjectionModels.jl")
 ```
 
 ## Related
 
-- [StructuredPopulationCore.jl](https://github.com/ecorecipes/StructuredPopulationCore.jl) — shared abstractions
+- [StructuredPopulationCore (ProjectionModels.jl)](https://github.com/ecorecipes/ProjectionModels.jl) — shared abstractions
 - [IntegralProjectionModels.jl](https://github.com/ecorecipes/IntegralProjectionModels.jl) — continuous-state IPMs
 - [FiniteStatePopulationDynamics.jl](https://github.com/ecorecipes/FiniteStatePopulationDynamics.jl) — discrete-state continuous-time dynamics
 - [ContinuousStatePopulationDynamics.jl](https://github.com/ecorecipes/ContinuousStatePopulationDynamics.jl) — continuous-state continuous-time dynamics

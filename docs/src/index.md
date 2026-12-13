@@ -33,16 +33,24 @@ sol = solve(prob, DirectIteration())
 
 ## Installation
 
-This package is not yet registered in the Julia General registry. Install directly from GitHub:
+Install `MatrixProjectionModels.jl` via [EcorecipesRegistry](https://github.com/ecorecipes/EcorecipesRegistry):
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/ecorecipes/StructuredPopulationCore.jl")
+Pkg.Registry.add(url="https://github.com/ecorecipes/EcorecipesRegistry.git")
+Pkg.add("MatrixProjectionModels")
+```
+
+Or install directly from GitHub:
+
+```julia
+using Pkg
+Pkg.add(url="https://github.com/ecorecipes/ProjectionModels.jl")
 Pkg.add(url="https://github.com/ecorecipes/MatrixProjectionModels.jl")
 ```
 
 ## Related Packages
 
-- [StructuredPopulationCore.jl](https://github.com/ecorecipes/StructuredPopulationCore.jl) -- shared abstractions for projection models
+- [StructuredPopulationCore (ProjectionModels.jl)](https://github.com/ecorecipes/ProjectionModels.jl) -- shared abstractions for projection models
 - [IntegralProjectionModels.jl](https://github.com/ecorecipes/IntegralProjectionModels.jl) -- continuous-state integral projection models
 - [COMPADRE](https://compadre-db.org/) -- Plant Matrix Database
