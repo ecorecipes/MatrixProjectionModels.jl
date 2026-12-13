@@ -635,8 +635,11 @@ and Interpretation*. 2nd ed. Sinauer Associates.
 
 <div id="ref-garcia2016" class="csl-entry">
 
-<span class="nocase">García, M. et al.</span> 2016. *Development Times
-of Diaphorina Citri in Subtropical Environments*.
+García, Yesenia, Yaneth Patricia Ramos, Paola Andrea Sotelo, and
+Takumasa Kondo. 2016. “Biología de *Diaphorina Citri* (Hemiptera:
+Liviidae) Bajo Condiciones de Invernadero En Palmira, Colombia.”
+*Revista Colombiana de Entomología* 42 (1): 36–42.
+<https://doi.org/10.25100/socolen.v42i1.6667>.
 
 </div>
 
@@ -677,8 +680,10 @@ En Relación Con El Ciclo de Cultivo.” *ISSN 2764-1317* 6 (1).
 
 <div id="ref-wenninger2007" class="csl-entry">
 
-Wenninger, Erik J., and David G. Hall. 2007. “Oviposition Behavior and
-Fecundity of Diaphorina Citri.” *Florida Entomologist* 90 (2): 335–40.
+Wenninger, Erik J., and David G. Hall. 2007. “Daily Timing of Mating and
+Age at Reproductive Maturity in *Diaphorina Citri* (Hemiptera:
+Psyllidae).” *Florida Entomologist* 90 (4): 715–22.
+<https://doi.org/10.1653/0015-4040(2007)90[715:DTOMAA]2.0.CO;2>.
 
 </div>
 
