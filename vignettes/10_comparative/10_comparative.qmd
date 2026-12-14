@@ -10,7 +10,7 @@ engine: julia
 
 ## Overview
 
-The COMPADRE Plant Matrix Database and COMADRE Animal Matrix Database together contain thousands of published matrix population models spanning the tree of life. This vignette demonstrates **comparative demographic analysis** — using MPMs from multiple species to explore life history patterns, survivorship strategies, and the fast-slow continuum. We use matrices embedded directly from these databases (a future version will use the COMPADRE extension for automated download and parsing).
+The COMPADRE Plant Matrix Database and COMADRE Animal Matrix Database together contain thousands of published matrix population models spanning the tree of life. This vignette demonstrates **comparative demographic analysis** — using 10 illustrative life-history archetype MPMs spanning fast-to-slow strategies to explore life history patterns, survivorship strategies, and the fast-slow continuum (for loading live COMPADRE/COMADRE database records directly, see Vignette 18 and `CompadreExt`).
 
 ## Setup
 
@@ -23,7 +23,7 @@ using Statistics
 
 ## Species Collection
 
-We assemble MPMs from 10 species spanning a wide range of life history strategies, drawn from COMPADRE and COMADRE.
+We assemble 10 illustrative life-history archetype MPMs spanning a wide range of plant and animal life-history strategies (inspired by COMPADRE and COMADRE).
 
 ```{julia}
 # Helper: build species entry
@@ -333,7 +333,7 @@ scatter(gt_vals2, R0_vals,
 
 In this vignette we:
 
-1. Assembled 10 species from COMPADRE (plants) and COMADRE (animals)
+1. Assembled 10 illustrative life-history archetype MPMs spanning plants and animals
 2. Compared growth rates, life expectancy, and generation time across the tree of life
 3. Visualized the fast-slow life history continuum
 4. Compared survivorship curves (Deevey types I, II, III)

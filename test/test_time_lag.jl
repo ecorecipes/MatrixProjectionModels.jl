@@ -133,14 +133,31 @@
         mpm = MatrixProjectionModel(U, F)
         lm = LaggedMPM(mpm; F_lag = 1)
         n0 = [10.0, 5.0, 2.0]
-        prob = MPMProblem(
+        prob_norm = MPMProblem(
             LeslieMPM(), DensityIndependent(), Deterministic(),
-            lm, n0, (0, 20); normalize = true
+            lm, n0, (0, 60); normalize = true
         )
-        sol = solve(prob, DirectIteration())
-        @test sol.retcode == :Success
-        # With normalization, population should stay bounded
-        @test all(sum.(sol.u) .< 1.0e10)
+        prob_raw = MPMProblem(
+            LeslieMPM(), DensityIndependent(), Deterministic(),
+            lm, n0, (0, 60); normalize = false
+        )
+        sol_norm = solve(prob_norm, DirectIteration())
+        sol_raw = solve(prob_raw, DirectIteration())
+        @test sol_norm.retcode == :Success
+        @test all(sum.(sol_norm.u) .< 1.0e10)
+        # MatrixProjectionModels-007: normalized lagged iteration matches unnormalized lambdas & trajectories
+        @test sol_norm.lambdas ≈ sol_raw.lambdas rtol = 1.0e-10
+        for t in 2:length(sol_norm.u)
+            @test sol_norm.u[t] ≈ sol_raw.u[t] ./ sum(sol_raw.u[t]) rtol = 1.0e-10
+        end
+
+        # Reviewer's exact 2-stage test case: P = [0.2 0; 0.5 0.7], F[1,2] = 1.5
+        P2 = [0.2 0.0; 0.5 0.7]
+        F2 = [0.0 1.5; 0.0 0.0]
+        lm2 = LaggedMPM(MatrixProjectionModel(P2, F2); F_lag = 1)
+        sol2 = solve(MPMProblem(lm2, [1.0, 1.0], (0, 80); normalize = true), DirectIteration())
+        @test sol2.lambdas[end] ≈ lambda(lm2) rtol = 1.0e-5
+        @test sol2.lambdas[end] ≈ 1.2608 atol = 1.0e-3
     end
 
     @testset "Extinction guard" begin

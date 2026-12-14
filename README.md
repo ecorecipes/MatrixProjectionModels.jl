@@ -45,7 +45,7 @@ sol = solve(prob, DirectIteration())
 | 7 | [Perturbation Analysis](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/07_perturbation/07_perturbation.md) | Sensitivity, elasticity, and LTRE decomposition |
 | 8 | [Stochastic Matrix Projection Models](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/08_stochastic/08_stochastic.md) | Kernel-resampled and parameter-resampled stochastic models |
 | 9 | [Population Simulation and Density Dependence](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/09_simulation/09_simulation.md) | Individual-based simulation and density-dependent models |
-| 10 | [Comparative Demography with COMPADRE and COMADRE](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/10_comparative/10_comparative.md) | Loading and analyzing models from the COMPADRE/COMADRE databases |
+| 10 | [Comparative Demography with COMPADRE and COMADRE](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/10_comparative/10_comparative.md) | Comparative demography across 10 illustrative plant and animal life-history archetypes (see Vignette 18 for live COMPADRE/COMADRE loading) |
 | 11 | [Sparse Transition Constructors](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/11_transitions/11_transitions.md) | Building matrices from sparse transition specifications |
 | 12 | [Time-Lagged Matrix Projection Models](https://github.com/ecorecipes/MatrixProjectionModels.jl/blob/main/vignettes/12_time_lag/12_time_lag.md) | State-augmented models with delayed fecundity (Kuss et al. 2008) |
 

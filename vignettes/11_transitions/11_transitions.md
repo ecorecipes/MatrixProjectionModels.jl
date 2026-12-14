@@ -163,9 +163,9 @@ println("F matches: ", thistle_decomp.F ≈ F_thistle)
 
 ## Example: Loggerhead Sea Turtle
 
-The loggerhead sea turtle model from Crouse, Crowder & Caswell (1987) is
-another classic COMADRE example. With 5 stages, the sparse syntax is
-compact:
+The 5-stage loggerhead sea turtle matrix (adapted from Crouse, Crowder &
+Caswell 1987’s 7-stage model and Crowder et al. 1994’s 5-stage collapse)
+is another classic example. With 5 stages, the sparse syntax is compact:
 
 ``` julia
 turtle = MatrixProjectionModel(
@@ -265,9 +265,9 @@ println("Mean life expectancy = ",
     round(life_expect_mean(turtle.U)[end], digits=2), " years (adults)")
 ```
 
-    Net reproductive rate R₀ = 0.417
-    Generation time T = 29.27 years
-    Mean life expectancy = 1.0 years (adults)
+    Net reproductive rate R₀ = 0.6024
+    Generation time T = 16.97 years
+    Mean life expectancy = 3.96 years (adults)
 
 ### Population Projection
 

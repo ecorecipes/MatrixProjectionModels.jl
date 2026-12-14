@@ -12,7 +12,9 @@ one or more years before flowering (Kuss et al. 2008).
 
 A **time-lagged MPM** generalizes the standard model to:
 
-$$\mathbf{n}(t+1) = \mathbf{U} \cdot \mathbf{n}(t) + \mathbf{F} \cdot \mathbf{n}(t - L)$$
+$$
+\mathbf{n}(t+1) = \mathbf{U} \cdot \mathbf{n}(t) + \mathbf{F} \cdot \mathbf{n}(t - L)
+$$
 
 where $\mathbf{U}$ is the survival/growth matrix acting on the current
 state and $\mathbf{F}$ is the fecundity matrix acting on the state $L$
@@ -69,7 +71,9 @@ augmentation. For a 3-stage model with $L=1$, the augmented state is
 $\tilde{\mathbf{n}}(t) = [\mathbf{n}(t); \mathbf{n}(t-1)]$ and the
 augmented matrix is:
 
-$$\mathbf{A}_{\text{aug}} = \begin{bmatrix} \mathbf{U} & \mathbf{F} \\ \mathbf{I} & \mathbf{0} \end{bmatrix}$$
+$$
+\mathbf{A}_{\text{aug}} = \begin{bmatrix} \mathbf{U} & \mathbf{F} \\ \mathbf{I} & \mathbf{0} \end{bmatrix}
+$$
 
 ``` julia
 println("Augmented matrix size: ", size(lm.augmented))

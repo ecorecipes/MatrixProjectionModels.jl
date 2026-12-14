@@ -68,10 +68,11 @@ heatmap(["SB","SD","S","M","L","FL"], ["SB","SD","S","M","L","FL"],
 
 ### A COMADRE Example: Loggerhead Sea Turtle
 
-This 5-stage model from Crouse, Crowder & Caswell (1987) became famous
-for demonstrating that protecting large juveniles and subadults (via
-turtle excluder devices, TEDs) is more effective for population recovery
-than protecting eggs.
+This 5-stage loggerhead sea turtle matrix (adapted from Crouse, Crowder
+& Caswell 1987’s 7-stage model and Crowder et al. 1994’s 5-stage
+collapse) illustrates the classic finding that protecting large
+juveniles and subadults (via turtle excluder devices, TEDs) is more
+effective for population recovery than protecting eggs.
 
 ``` julia
 U_turtle = [0.0     0.0     0.0     0.0     0.0
@@ -167,7 +168,7 @@ println("Constrained λ range: [", round(minimum(lambdas_c), digits=3),
     ", ", round(maximum(lambdas_c), digits=3), "]")
 ```
 
-    Constrained λ range: [0.907, 1.097]
+    Constrained λ range: [0.9, 1.097]
 
 ## Matrix Decomposition
 
@@ -238,7 +239,7 @@ println("λ = ", round(true_lambda, digits=4),
     " [", round(ci_lambda[1], digits=4), ", ", round(ci_lambda[2], digits=4), "]")
 ```
 
-    λ = 0.9476 [0.9476, 0.7348]
+    λ = 0.9476 [0.9476, 0.7374]
 
 ``` julia
 # 95% CI for generation time
@@ -249,7 +250,7 @@ println("Generation time = ", round(true_gen, digits=2),
     " [", round(ci_gen[1], digits=2), ", ", round(ci_gen[2], digits=2), "]")
 ```
 
-    Generation time = Inf [Inf, -194.55]
+    Generation time = 10.68 [10.68, 9.35]
 
 ## Summary
 

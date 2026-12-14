@@ -31,6 +31,13 @@
         @test haskey(result, :growth)
         @test haskey(result, :fecundity)
         @test all(isfinite(v) for v in values(result))
+        # MatrixProjectionModels-006: U has only sub-diagonal progression (no retrogression i < j)
+        @test result.shrinkage == 0.0
+        @test result.growth != 0.0
+        # MatrixProjectionModels-005: elasticities of survival + fecundity + clonality sum to 1
+        res_e = perturb_vr(U, F; type = :elasticity)
+        @test res_e.survival + res_e.fecundity + res_e.clonality ≈ 1.0 atol = 1.0e-4
+        @test res_e.shrinkage == 0.0
     end
 
     @testset "perturb_trans" begin

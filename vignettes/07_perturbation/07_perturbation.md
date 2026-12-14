@@ -21,12 +21,13 @@ using LinearAlgebra
 
 ## The Loggerhead Sea Turtle
 
-The Crouse et al. (1987) sea turtle model became one of the most
-impactful applications of perturbation analysis. It showed that
-protecting large juveniles and subadults (via turtle excluder devices on
-shrimp trawls) would do far more for population recovery than protecting
-eggs — overturning decades of conservation strategy focused on egg
-protection.
+The 5-stage loggerhead sea turtle matrix below (adapted from Crouse,
+Crowder & Caswell 1987’s 7-stage model and Crowder et al. 1994’s 5-stage
+collapse) illustrates one of the most impactful applications of
+perturbation analysis. It showed that protecting large juveniles and
+subadults (via turtle excluder devices on shrimp trawls) would do far
+more for population recovery than protecting eggs — overturning decades
+of conservation strategy focused on egg protection.
 
 ``` julia
 U = [0.0     0.0     0.0     0.0     0.0
@@ -165,8 +166,13 @@ heatmap(stage_names, stage_names, S_rho,
 ## Level 3: Vital Rate Perturbation
 
 Rather than perturbing individual matrix elements, `perturb_vr` perturbs
-vital rate *components*: survival, growth (progression), shrinkage
-(retrogression), stasis, and fecundity.
+lower-level vital rate *components* following `Rage::perturb_vr` (Jones
+et al. 2022): stage-specific survival (column sums of $\mathbf{U}$),
+conditional growth (progression, $i > j$), conditional shrinkage
+(retrogression, $i < j$), conditional stasis ($i = j$), and fecundity
+($\mathbf{F}$). When perturbing conditional fate probabilities (growth,
+shrinkage, or stasis), column survival is held fixed by compensating the
+remaining fates in each stage.
 
 ``` julia
 vr_sens = perturb_vr(U, F; type=:sensitivity)
@@ -176,7 +182,7 @@ values = [vr_sens.survival, vr_sens.growth, vr_sens.shrinkage,
           vr_sens.stasis, vr_sens.fecundity]
 
 bar(categories, values,
-    ylabel="Mean sensitivity",
+    ylabel="Vital-rate sensitivity",
     title="Vital rate sensitivity of λ",
     legend=false, color=[:teal, :forestgreen, :indianred, :goldenrod, :orchid],
     alpha=0.7)
@@ -191,7 +197,7 @@ values_e = [vr_elas.survival, vr_elas.growth, vr_elas.shrinkage,
             vr_elas.stasis, vr_elas.fecundity]
 
 bar(categories, values_e,
-    ylabel="Mean elasticity",
+    ylabel="Vital-rate elasticity",
     title="Vital rate elasticity of λ",
     legend=false, color=[:teal, :forestgreen, :indianred, :goldenrod, :orchid],
     alpha=0.7)
@@ -199,8 +205,13 @@ bar(categories, values_e,
 
 ![](07_perturbation_files/figure-commonmark/cell-12-output-1.svg)
 
-Stasis (remaining in the same stage) dominates — consistent with a
-long-lived species where individuals spend many years in each stage.
+Survival has the largest positive elasticity ($\approx 0.94$, compared
+with $\approx 0.06$ for fecundity), confirming the conservation priority
+for this long-lived species. Conditional growth has positive elasticity
+($\approx 0.20$), whereas conditional stasis has **negative** elasticity
+($\approx -3.42$): holding stage survival fixed, increasing the
+probability of remaining in the same stage necessarily reduces
+progression into larger stages with higher reproductive value.
 
 ## Level 4: Transition-Level Perturbation
 
@@ -281,7 +292,7 @@ n_sp = length(species_order)
 n_cat = 4
 bw = 0.2
 boff = (-(n_cat-1)/2:(n_cat-1)/2) .* bw
-p_comp = plot(xlabel="Species", ylabel="Mean elasticity",
+p_comp = plot(xlabel="Species", ylabel="Vital-rate elasticity",
     title="Conservation priorities across life histories",
     legend=:topright)
 for j in 1:n_cat
@@ -295,10 +306,13 @@ p_comp
 
 ![](07_perturbation_files/figure-commonmark/cell-15-output-1.svg)
 
-Short-lived species like the monocarpic thistle are more sensitive to
-fecundity changes, while long-lived species (turtle, tree) are most
-sensitive to survival changes — a fundamental pattern in life history
-theory.
+Survival elasticity dominates across all three life histories, while
+fecundity elasticity is highest in the shorter-lived monocarpic thistle
+($\approx 0.09$) and lowest in the long-lived sea turtle and tree
+($\approx 0.06$). Conditional growth is positive and conditional stasis
+is negative across all three species, reflecting the trade-off between
+progressing to reproductive stages versus remaining in the current stage
+at fixed survival.
 
 ## Summary
 

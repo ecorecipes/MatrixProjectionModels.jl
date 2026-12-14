@@ -6,25 +6,27 @@ Based on Rage::shape_surv, shape_rep.
 """
     shape_surv(lx::AbstractVector)
 
-Shape of survivorship curve.
-Ranges from -1/6 (Type III, high early mortality) to +1/6 (Type I, late mortality).
-0 indicates constant mortality (Type II).
+Shape of survivorship curve (Baudisch & Stott 2019 / `Rage::shape_surv`).
+Ranges from `-0.5` (Type III, high early mortality) to `+0.5` (Type I, late mortality /
+senescence), with `0.0` indicating constant mortality (Type II).
 
-Calculated as the area under the scaled survivorship curve minus 0.5:
-shape = ∫₀¹ l(x/ω) dx - 0.5, scaled to [-1/6, 1/6].
+Computed as the area under the log-survivorship curve rescaled to ``[0, 1]`` on ``[0, 1]``
+minus `0.5`:
+``s = \\int_0^1 \\frac{\\log l(x) - \\log l(\\omega)}{\\log l(0) - \\log l(\\omega)}\\,dx - 0.5``.
 """
 function shape_surv(lx::AbstractVector)
-    n = length(lx)
+    # Keep positive survivorship values up to truncation
+    lx_pos = Float64[float(v) for v in lx if v > 0]
+    n = length(lx_pos)
     n < 2 && return 0.0
 
-    # Normalize lx to start at 1 and have unit x-range
-    lx_norm = lx ./ lx[1]
-    x = range(0, 1; length = n)
+    log_lx = log.(lx_pos)
+    span = log_lx[1] - log_lx[end]
+    span ≈ 0.0 && return 0.0
 
-    # Area under normalized curve using trapezoidal rule
-    area = area_under_curve(collect(x), lx_norm)
-
-    # Shape: deviation from type II (area = 0.5)
+    y = (log_lx .- log_lx[end]) ./ span
+    x = range(0.0, 1.0; length = n)
+    area = area_under_curve(collect(x), y)
     return area - 0.5
 end
 
@@ -32,9 +34,10 @@ end
     shape_rep(matU::AbstractMatrix, matR::AbstractMatrix;
               start::Int=1, xmax::Int=1000, lx_crit::Real=0.01)
 
-Shape of reproduction curve (analogous to shape_surv).
-Positive values indicate reproduction concentrated late in life.
-Negative values indicate early reproduction.
+Shape of reproduction curve (`Rage::shape_rep`).
+Ranges from `-0.5` to `+0.5`.
+Positive values indicate reproduction concentrated late in life;
+negative values indicate early reproduction; `0` indicates constant reproduction.
 """
 function shape_rep(
         matU::AbstractMatrix, matR::AbstractMatrix;
@@ -45,14 +48,14 @@ function shape_rep(
     n = length(mx)
     n < 2 && return 0.0
 
-    # Normalize to cumulative reproduction (like survivorship but for reproduction)
+    # Normalize to cumulative reproduction
     cum_mx = cumsum(mx)
     total = cum_mx[end]
     total ≈ 0 && return 0.0
     cum_mx ./= total
 
-    x = range(0, 1; length = n)
+    x = range(0.0, 1.0; length = n)
     area = area_under_curve(collect(x), cum_mx)
 
-    return area - 0.5
+    return 0.5 - area
 end

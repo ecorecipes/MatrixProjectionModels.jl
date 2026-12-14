@@ -1,12 +1,19 @@
 # Life History Traits
+Simon Frost
 
 ## Overview
 
-Matrix projection models encode a species' entire demographic strategy. From the survival matrix $\mathbf{U}$ and fecundity matrix $\mathbf{F}$, we can derive a suite of **life history traits**: life expectancy, generation time, net reproductive rate, age at maturity, longevity, and senescence measures. This vignette demonstrates all trait calculations available in MatrixProjectionModels.jl and compares traits across species from COMPADRE and COMADRE.
+Matrix projection models encode a species’ entire demographic strategy.
+From the survival matrix $\mathbf{U}$ and fecundity matrix $\mathbf{F}$,
+we can derive a suite of **life history traits**: life expectancy,
+generation time, net reproductive rate, age at maturity, longevity, and
+senescence measures. This vignette demonstrates all trait calculations
+available in MatrixProjectionModels.jl and compares traits across
+species from COMPADRE and COMADRE.
 
 ## Setup
 
-```@example mpm
+``` julia
 using MatrixProjectionModels
 using Plots
 using LinearAlgebra
@@ -16,7 +23,7 @@ using LinearAlgebra
 
 We define three contrasting species for comparison.
 
-```@example mpm
+``` julia
 # 1. Short-lived annual plant (like Arabidopsis from COMPADRE)
 #    2 stages: vegetative, reproductive
 U_annual = [0.00  0.00
@@ -51,61 +58,86 @@ U_list = [U_annual, U_herb, U_tree]
 F_list = [F_annual, F_herb, F_tree]
 ```
 
+    3-element Vector{Matrix{Float64}}:
+     [0.0 8.0; 0.0 0.0]
+     [0.0 0.0 0.0 25.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0]
+     [0.0 0.0 2.0 40.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0; 0.0 0.0 0.0 0.0]
+
 ## Life Expectancy
 
-Mean life expectancy from a given starting stage, derived from the fundamental matrix $\mathbf{N} = (\mathbf{I} - \mathbf{U})^{-1}$:
+Mean life expectancy from a given starting stage, derived from the
+fundamental matrix $\mathbf{N} = (\mathbf{I} - \mathbf{U})^{-1}$:
 
-$$E[T] = \mathbf{1}^\top \mathbf{N} \mathbf{e}_{\text{start}}$$
+$$E[T] = \mathbf{e}_{\text{start}}^\top \mathbf{N} \mathbf{1}$$
 
-```@example mpm
+``` julia
 for (name, U) in zip(species_names, U_list)
     le = life_expect_mean(U; start=1)
     println("$name — mean life expectancy: ", round(le, digits=2), " time steps")
 end
 ```
 
+    Annual — mean life expectancy: 1.4 time steps
+    Perennial herb — mean life expectancy: 1.3 time steps
+    Tree — mean life expectancy: 3.38 time steps
+
 ### Variance in Life Expectancy
 
-```@example mpm
+``` julia
 for (name, U) in zip(species_names, U_list)
     v = life_expect_var(U; start=1)
     println("$name — variance in life expectancy: ", round(v, digits=2))
 end
 ```
 
+    Annual — variance in life expectancy: 0.24
+    Perennial herb — variance in life expectancy: 1.45
+    Tree — variance in life expectancy: 98.69
+
 ## Longevity
 
 The age at which survivorship drops below a threshold (default 1%):
 
-```@example mpm
+``` julia
 for (name, U) in zip(species_names, U_list)
     l = longevity(U; start=1, lx_crit=0.01)
     println("$name — longevity (l(x) < 0.01): age ", l)
 end
 ```
 
+    Annual — longevity (l(x) < 0.01): age 2
+    Perennial herb — longevity (l(x) < 0.01): age 6
+    Tree — longevity (l(x) < 0.01): age 38
+
 ## Net Reproductive Rate
 
-The net reproductive rate $R_0$ is the expected number of offspring produced by an individual over its lifetime. A population grows if $R_0 > 1$:
+The net reproductive rate $R_0$ is the expected number of offspring
+produced by an individual over its lifetime. A population grows if
+$R_0 > 1$:
 
 $$R_0 = \sum_x l(x) \cdot m(x)$$
 
-```@example mpm
+``` julia
 for (name, U, F) in zip(species_names, U_list, F_list)
     R0 = net_repro_rate(U, F; start=1)
     println("$name — R₀ = ", round(R0, digits=4))
 end
 ```
 
+    Annual — R₀ = 3.2
+    Perennial herb — R₀ = 1.0288
+    Tree — R₀ = 25.8333
+
 ## Generation Time
 
-The mean age of parents of offspring produced at the stable stage distribution. Three methods are available:
+The mean age of parents of offspring produced at the stable stage
+distribution. Three methods are available:
 
-1. **`:R0`** — $T = \log(R_0) / \log(\lambda)$ (most common)
-2. **`:cohort`** — Mean age of reproduction in a cohort
-3. **`:age_diff`** — Mean age of parents minus mean age of offspring
+1.  **`:R0`** — $T = \log(R_0) / \log(\lambda)$ (most common)
+2.  **`:cohort`** — Mean age of reproduction in a cohort
+3.  **`:age_diff`** — Mean age of parents minus mean age of offspring
 
-```@example mpm
+``` julia
 for (name, U, F) in zip(species_names, U_list, F_list)
     T_r0 = gen_time(U, F; start=1, method=:R0)
     T_coh = gen_time(U, F; start=1, method=:cohort)
@@ -114,37 +146,52 @@ for (name, U, F) in zip(species_names, U_list, F_list)
 end
 ```
 
+    Annual — generation time: R₀ method = 2.0, cohort method = 1.0
+    Perennial herb — generation time: R₀ method = 9.97, cohort method = 9.0
+    Tree — generation time: R₀ method = 28.81, cohort method = 65.55
+
 ## Maturity
 
 ### Probability of Reaching Maturity
 
-The probability that a newborn will survive to first reach a reproductive stage:
+The probability that a newborn will survive to first reach a
+reproductive stage:
 
-```@example mpm
+``` julia
 for (name, U, F) in zip(species_names, U_list, F_list)
     p = mature_prob(U, F; start=1)
     println("$name — P(maturity) = ", round(p, digits=4))
 end
 ```
 
+    Annual — P(maturity) = 0.4
+    Perennial herb — P(maturity) = 0.0093
+    Tree — P(maturity) = 0.0333
+
 ### Mean Age at First Reproduction
 
-```@example mpm
+``` julia
 for (name, U, F) in zip(species_names, U_list, F_list)
     a = mature_age(U, F; start=1)
     println("$name — mean age at maturity = ", round(a, digits=2))
 end
 ```
 
+    Annual — mean age at maturity = 1.0
+    Perennial herb — mean age at maturity = 1.25
+    Tree — mean age at maturity = 2.33
+
 ## Entropy and Senescence
 
-### Keyfitz's Entropy
+### Keyfitz’s Entropy
 
-Keyfitz's entropy $H$ measures the shape of the survivorship curve. $H < 1$ indicates Type I (convex) curves, $H = 1$ indicates Type II (exponential), and $H > 1$ indicates Type III (concave) curves:
+Keyfitz’s entropy $H$ measures the shape of the survivorship curve.
+$H < 1$ indicates Type I (convex) curves, $H = 1$ indicates Type II
+(exponential), and $H > 1$ indicates Type III (concave) curves:
 
 $$H = -\frac{\sum l(x) \log l(x)}{\sum l(x)}$$
 
-```@example mpm
+``` julia
 for (name, U) in zip(species_names, U_list)
     H = entropy_k_stage(U)
     curve_type = H < 1 ? "Type I (convex)" :
@@ -153,11 +200,15 @@ for (name, U) in zip(species_names, U_list)
 end
 ```
 
-### Demetrius' Entropy
+    Annual — Keyfitz H = 0.2618 → Type I (convex)
+    Perennial herb — Keyfitz H = 0.5433 → Type I (convex)
+    Tree — Keyfitz H = 1.4371 → Type III (concave)
 
-Demetrius' entropy measures the diversity of the reproductive schedule:
+### Demetrius’ Entropy
 
-```@example mpm
+Demetrius’ entropy measures the diversity of the reproductive schedule:
+
+``` julia
 for (name, U, F) in zip(species_names, U_list, F_list)
     lx = mpm_to_lx(U; start=1)
     mx = mpm_to_mx(U, F; start=1)
@@ -168,11 +219,18 @@ for (name, U, F) in zip(species_names, U_list, F_list)
 end
 ```
 
+    Annual — Demetrius' entropy = 0.0
+    Perennial herb — Demetrius' entropy = 1.3411
+    Tree — Demetrius' entropy = 3.5103
+
 ## Shape of Survivorship and Reproduction
 
-The `shape_surv` and `shape_rep` functions quantify the shape of survivorship and reproductive curves on a standardized scale from -1/6 (strongly Type III / early reproduction) to +1/6 (strongly Type I / late reproduction):
+The `shape_surv` and `shape_rep` functions quantify the shape of
+survivorship and reproductive curves on a standardized scale from -0.5
+(strongly Type III / early reproduction) to +0.5 (strongly Type I / late
+reproduction):
 
-```@example mpm
+``` julia
 for (name, U, F) in zip(species_names, U_list, F_list)
     lx = mpm_to_lx(U; start=1)
     s_surv = shape_surv(lx)
@@ -182,9 +240,13 @@ for (name, U, F) in zip(species_names, U_list, F_list)
 end
 ```
 
+    Annual — shape(survival) = 0.0, shape(reproduction) = -0.25
+    Perennial herb — shape(survival) = -0.2006, shape(reproduction) = 0.2643
+    Tree — shape(survival) = -0.2743, shape(reproduction) = 0.1977
+
 ## Comparative Life History Summary
 
-```@example mpm
+``` julia
 n = length(species_names)
 traits = zeros(n, 6)
 
@@ -207,11 +269,42 @@ for j in 1:6
 end
 ```
 
+    λ:
+      Annual: 1.789
+      Perennial herb: 1.003
+      Tree: 1.119
+
+    Life expect.:
+      Annual: 1.4
+      Perennial herb: 1.296
+      Tree: 3.375
+
+    Gen. time:
+      Annual: 2.0
+      Perennial herb: 9.966
+      Tree: 28.814
+
+    R₀:
+      Annual: 3.2
+      Perennial herb: 1.029
+      Tree: 25.833
+
+    Age maturity:
+      Annual: 1.0
+      Perennial herb: 1.25
+      Tree: 2.333
+
+    Longevity:
+      Annual: 2.0
+      Perennial herb: 6.0
+      Tree: 38.0
+
 ### Fast-Slow Continuum
 
-The classic fast-slow life history continuum: short-lived species with high reproduction vs. long-lived species with delayed reproduction.
+The classic fast-slow life history continuum: short-lived species with
+high reproduction vs. long-lived species with delayed reproduction.
 
-```@example mpm
+``` julia
 scatter(traits[:, 2], traits[:, 3],
     xlabel="Mean life expectancy",
     ylabel="Generation time",
@@ -221,15 +314,20 @@ scatter(traits[:, 2], traits[:, 3],
     color=[:red, :blue, :green])
 ```
 
+![](06_life_history_files/figure-commonmark/cell-15-output-1.svg)
+
 ## Summary
 
 In this vignette we:
 
-1. Computed life expectancy (mean and variance) from the fundamental matrix
-2. Estimated longevity, net reproductive rate $R_0$, and generation time
-3. Measured probability and age of maturity
-4. Quantified senescence with Keyfitz's and Demetrius' entropy
-5. Characterized survivorship and reproduction shape
-6. Compared life history traits across the fast-slow continuum
+1.  Computed life expectancy (mean and variance) from the fundamental
+    matrix
+2.  Estimated longevity, net reproductive rate $R_0$, and generation
+    time
+3.  Measured probability and age of maturity
+4.  Quantified senescence with Keyfitz’s and Demetrius’ entropy
+5.  Characterized survivorship and reproduction shape
+6.  Compared life history traits across the fast-slow continuum
 
-The next vignette covers perturbation analysis (sensitivity and elasticity).
+The next vignette covers perturbation analysis (sensitivity and
+elasticity).

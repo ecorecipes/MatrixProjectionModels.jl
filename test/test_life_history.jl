@@ -117,11 +117,30 @@
         lx = mpm_to_lx(U)
         s = shape_surv(lx)
         @test -0.5 <= s <= 0.5
+
+        # MatrixProjectionModels-004: constant mortality (Type II) gives shape_surv == 0
+        lx_const = [0.8^k for k in 0:20]
+        @test shape_surv(lx_const) ≈ 0.0 atol = 1.0e-12
+        # Type I (senescence) > 0, Type III (early mortality) < 0
+        lx_type1 = [1.0, 0.99, 0.97, 0.9, 0.7, 0.3, 0.05]
+        lx_type3 = [1.0, 0.2, 0.1, 0.07, 0.055, 0.045, 0.04]
+        @test shape_surv(lx_type1) > 0.0
+        @test shape_surv(lx_type3) < 0.0
     end
 
     @testset "shape_rep" begin
         s = shape_rep(U, F)
         @test -0.5 <= s <= 0.5
+
+        # MatrixProjectionModels-003: late reproduction positive, early reproduction negative
+        U_10 = zeros(10, 10)
+        for i in 1:9
+            U_10[i + 1, i] = 0.9
+        end
+        F_late = zeros(10, 10); F_late[1, 9] = 5.0; F_late[1, 10] = 5.0
+        F_early = zeros(10, 10); F_early[1, 1] = 5.0; F_early[1, 2] = 5.0
+        @test shape_rep(U_10, F_late) > 0.2
+        @test shape_rep(U_10, F_early) < -0.2
     end
 
     @testset "mature_distrib" begin
@@ -148,7 +167,8 @@
         @test net_repro_rate(U_a2, F_a2) ≈ 9.0 atol = 1.0e-12
         @test gen_time(U_a2, F_a2; method = :R0) ≈ log(9.0) / log(1.8) atol = 1.0e-12
         @test gen_time(U_a2, F_a2; method = :cohort) ≈ 5.0 atol = 1.0e-12
-        @test gen_time(U_a2, F_a2; method = :age_diff) ≈ 1.8 atol = 1.0e-12
+        # MatrixProjectionModels-002: Bienvenu & Legendre (2015) / Rage age_diff = λ v'w / v'Fw = 2.8
+        @test gen_time(U_a2, F_a2; method = :age_diff) ≈ 2.8 atol = 1.0e-12
 
         # Asymmetric 3-stage Lefkovitch (2 non-reproductive stages + 1 reproductive adult)
         # U_nr = [0 0; 0.4 0.5] => N_nr = [1.0 0.0; 0.8 2.0]
@@ -197,7 +217,7 @@
         @test gen_time(U_les, F_les; method = :R0) ≈ log(1.3) / log(λ_les) atol = 1.0e-12
         @test gen_time(U_les, F_les; method = :cohort) ≈ 2.1 / 1.3 atol = 1.0e-12
         @test gen_time(U_les, F_les; method = :age_diff) ≈
-            (1 * 0.5 * λ_les^(-1) + 2 * 0.8 * λ_les^(-2)) /
+            1.0 + (1 * 0.5 * λ_les^(-1) + 2 * 0.8 * λ_les^(-2)) /
             (0.5 * λ_les^(-1) + 0.8 * λ_les^(-2)) atol = 1.0e-12
 
         # Cross-check exact fundamental-matrix gen_time (:cohort and :age_diff) against
@@ -215,7 +235,7 @@
                 r0_sum += lxmx
                 num_c += x * lxmx
                 w = lxmx * λ_a3^(-x)
-                num_a += x * w
+                num_a += (x + 1) * w
                 den_a += w
                 v = U_a3 * v
             end
@@ -250,14 +270,14 @@
         @test T_cohort ≈ 1580 / 21 atol = 1.0e-11
         @test T_age_diff < T_R0 < T_cohort
 
-        # Verify :age_diff against explicit λ^(-x) * lx * mx series to < 1e-12
+        # Verify :age_diff against explicit (x+1) * λ^(-x) * lx * mx series (Bienvenu-Legendre) to < 1e-12
         v = [1.0, 0.0, 0.0, 0.0]
         num_a = 0.0
         den_a = 0.0
         for x in 0:5000
             lxmx = sum(F_oak * v)
             w = lxmx * λ_oak^(-x)
-            num_a += x * w
+            num_a += (x + 1) * w
             den_a += w
             v = U_oak * v
         end

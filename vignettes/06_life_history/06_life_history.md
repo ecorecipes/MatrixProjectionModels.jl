@@ -77,9 +77,9 @@ for (name, U) in zip(species_names, U_list)
 end
 ```
 
-    Annual — mean life expectancy: 1.0 time steps
-    Perennial herb — mean life expectancy: 1.11 time steps
-    Tree — mean life expectancy: 1.67 time steps
+    Annual — mean life expectancy: 1.4 time steps
+    Perennial herb — mean life expectancy: 1.3 time steps
+    Tree — mean life expectancy: 3.38 time steps
 
 ### Variance in Life Expectancy
 
@@ -90,9 +90,9 @@ for (name, U) in zip(species_names, U_list)
 end
 ```
 
-    Annual — variance in life expectancy: 0.0
-    Perennial herb — variance in life expectancy: 0.12
-    Tree — variance in life expectancy: 1.11
+    Annual — variance in life expectancy: 0.24
+    Perennial herb — variance in life expectancy: 1.45
+    Tree — variance in life expectancy: 98.69
 
 ## Longevity
 
@@ -125,8 +125,8 @@ end
 ```
 
     Annual — R₀ = 3.2
-    Perennial herb — R₀ = 0.3725
-    Tree — R₀ = 9.2795
+    Perennial herb — R₀ = 1.0288
+    Tree — R₀ = 25.8333
 
 ## Generation Time
 
@@ -147,8 +147,8 @@ end
 ```
 
     Annual — generation time: R₀ method = 2.0, cohort method = 1.0
-    Perennial herb — generation time: R₀ method = -346.56, cohort method = 4.8
-    Tree — generation time: R₀ method = 19.74, cohort method = 23.52
+    Perennial herb — generation time: R₀ method = 9.97, cohort method = 9.0
+    Tree — generation time: R₀ method = 28.81, cohort method = 65.55
 
 ## Maturity
 
@@ -178,8 +178,8 @@ end
 ```
 
     Annual — mean age at maturity = 1.0
-    Perennial herb — mean age at maturity = 1.11
-    Tree — mean age at maturity = 1.67
+    Perennial herb — mean age at maturity = 1.25
+    Tree — mean age at maturity = 2.33
 
 ## Entropy and Senescence
 
@@ -226,8 +226,8 @@ end
 ## Shape of Survivorship and Reproduction
 
 The `shape_surv` and `shape_rep` functions quantify the shape of
-survivorship and reproductive curves on a standardized scale from -1/6
-(strongly Type III / early reproduction) to +1/6 (strongly Type I / late
+survivorship and reproductive curves on a standardized scale from -0.5
+(strongly Type III / early reproduction) to +0.5 (strongly Type I / late
 reproduction):
 
 ``` julia
@@ -240,9 +240,9 @@ for (name, U, F) in zip(species_names, U_list, F_list)
 end
 ```
 
-    Annual — shape(survival) = -0.05, shape(reproduction) = 0.25
-    Perennial herb — shape(survival) = -0.3744, shape(reproduction) = -0.2643
-    Tree — shape(survival) = -0.436, shape(reproduction) = -0.1977
+    Annual — shape(survival) = 0.0, shape(reproduction) = -0.25
+    Perennial herb — shape(survival) = -0.2006, shape(reproduction) = 0.2643
+    Tree — shape(survival) = -0.2743, shape(reproduction) = 0.1977
 
 ## Comparative Life History Summary
 
@@ -269,31 +269,30 @@ for j in 1:6
 end
 ```
 
-
     λ:
       Annual: 1.789
       Perennial herb: 1.003
       Tree: 1.119
 
     Life expect.:
-      Annual: 1.0
-      Perennial herb: 1.111
-      Tree: 1.667
+      Annual: 1.4
+      Perennial herb: 1.296
+      Tree: 3.375
 
     Gen. time:
       Annual: 2.0
-      Perennial herb: -346.564
-      Tree: 19.741
+      Perennial herb: 9.966
+      Tree: 28.814
 
     R₀:
       Annual: 3.2
-      Perennial herb: 0.372
-      Tree: 9.28
+      Perennial herb: 1.029
+      Tree: 25.833
 
     Age maturity:
       Annual: 1.0
-      Perennial herb: 1.111
-      Tree: 1.667
+      Perennial herb: 1.25
+      Tree: 2.333
 
     Longevity:
       Annual: 2.0
